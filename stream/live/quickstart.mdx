@@ -232,6 +232,16 @@ Your live stream (and its VOD) can be shared or embedded exactly like a regular 
 
 Paste the embed code into your page's HTML where you want the player to appear, then save and refresh.
 
+### Trim the recording
+
+A recording often includes setup time before the broadcast begins and a few moments after it ends. To skip those parts without re-encoding the VOD, add the `start` and `end` [player parameters](/stream/embedding#play-part-of-a-video) to the recording's embed or direct play URL, measured from the beginning of the recording. Both accept seconds, hours/minutes/seconds notation, or `hh:mm:ss`. For example, to play from 2 minutes in to 1 hour in:
+
+```text
+https://player.mediadelivery.net/embed/{video_library_id}/{video_id}?start=00:02:00&end=01:00:00
+```
+
+Trimming works on the recording only, not while the stream is live. The full recording stays in your library, so you can change the trim points at any time by editing the URL.
+
 <Info>
   For more detail on embedding and player options, see the [Embedding Videos guide](/stream/embedding).
 </Info>
