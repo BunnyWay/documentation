@@ -1,9 +1,9 @@
 ---
 title: "Route by country"
-description: "Send visitors from specific countries to a different origin using the CDN-RequestCountryCode header."
+description: "Send visitors from specific countries to a different origin using the country in request.bunny."
 ---
 
-bunny.net adds the [`CDN-RequestCountryCode`](/cdn/vary-cache) header to every request. This script reads it and routes the listed countries to a second origin.
+bunny.net sets the visitor's country code on every request, in [`request.bunny.country`](/scripting/request#request-bunny). This script reads it and routes the listed countries to a second origin.
 
 ```typescript
 import * as BunnySDK from "@bunny.net/edgescript-sdk";
@@ -15,7 +15,7 @@ const ALTERNATE = "https://alternate.example.com";
 const ALTERNATE_COUNTRIES = new Set(["NZ", "FI"]);
 
 BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
-  const country = request.headers.get("CDN-RequestCountryCode") ?? "";
+  const country = request.bunny?.country ?? "";
   const variant = ALTERNATE_COUNTRIES.has(country) ? ALTERNATE : PRIMARY;
 
   const target = new URL(request.url);

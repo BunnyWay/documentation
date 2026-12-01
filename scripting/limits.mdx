@@ -8,6 +8,7 @@ description: "Execution limits for Edge Scripts, covering CPU time, memory, subr
 | CPU Time per request             | 30s    | Maximum CPU time allocated per request.              |
 | Active memory                    | 128 MB | Maximum memory available to isolate instance.        |
 | Subrequests                      | 50     | Number of subrequests a script can make per request. |
+| Concurrent subrequests           | 10     | Number of subrequests a request can have open at once. |
 | Script size                      | 10 MB  | Maximum size of the script code.                     |
 | Startup time                     | 500ms  | Maximum time to startup the script.                  |
 | Environment variables per Script | 128    | Maximum number of environment variables per script.  |
@@ -22,6 +23,25 @@ Occasional spikes above a limit are tolerated. A script that consistently hits o
 - Review your script's code so it finishes within the time and memory limits.
 - Keep the number of subrequests down, and cache responses where you can.
 - Watch the logs and statistics for your script so you catch a growing problem before it turns into a limit violation.
+
+## Subrequests
+
+Every `fetch()` a script makes while it handles a request is one subrequest.
+After 50 subrequests, a further `fetch()` in the same request rejects with the
+error `fetch limit reached: max 50 per request`.
+
+A request can have 10 subrequests waiting for a response at once. A further
+`fetch()` waits in a queue and is sent when an earlier one gets its response.
+The queue serves the oldest `fetch()` first, and a queued `fetch()` counts
+toward the 50.
+
+A queued `fetch()` follows its `AbortSignal`. If the signal aborts or times out
+while the `fetch()` waits, the `fetch()` rejects and the request is never sent.
+
+```ts
+// Rejects after 2 seconds, also when it spends them in the queue.
+const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
+```
 
 ## CPU Time
 

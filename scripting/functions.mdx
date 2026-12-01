@@ -1,0 +1,149 @@
+---
+title: "Utility functions available inside a script"
+sidebarTitle: "bunny.net:functions"
+description: "Reference for the bunny.net:functions module, which tells an Edge Script which server runs it and where that server is."
+---
+
+`bunny.net:functions` is a module built into the Edge Scripting runtime. Import
+it to read which server runs your script and where that server is, for example
+to tag logs by location or to pick the backend closest to the script.
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+import { placement, server } from "bunny.net:functions";
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  return Response.json({
+    zone: server.zoneCode,
+    country: placement.location.country,
+  });
+});
+```
+
+## Import
+
+```ts
+import { placement, server } from "bunny.net:functions";
+```
+
+The module needs no installation and no version. `bunny.net:functions` is its
+only name, and it works in standalone scripts and in middleware scripts.
+
+A dynamic import works too:
+
+```ts
+const { placement, server } = await import("bunny.net:functions");
+```
+
+## Exports
+
+### `server`
+
+The server the script runs on.
+
+| Property          | Type             | Example | Description                                                              |
+| ----------------- | ---------------- | ------- | ------------------------------------------------------------------------ |
+| `server.id`       | `number \| null` | `1215`  | Identifier of the server.                                                |
+| `server.zoneCode` | `string \| null` | `"UK"`  | Bunny region of the server. See [Regions and PoPs](/scripting/regions). |
+
+### `placement`
+
+Where the script runs.
+
+| Property                       | Type             | Example | Description                                                                                                        |
+| ------------------------------ | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `placement.location.country`   | `string \| null` | `"GB"`  | Country of the server, as an [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code.          |
+| `placement.location.latitude`  | `number \| null` | `51.5`  | Latitude of the server, in decimal degrees.                                                                        |
+| `placement.location.longitude` | `number \| null` | `-0.12` | Longitude of the server, in decimal degrees.                                                                       |
+
+Every value describes the server, not the client. For the client's country and
+IP address, read [`request.bunny`](/scripting/request#request-bunny).
+
+### Types
+
+```ts
+interface Server {
+  readonly id: number | null;
+  readonly zoneCode: string | null;
+}
+
+interface Placement {
+  readonly location: Location;
+}
+
+interface Location {
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  readonly country: string | null;
+}
+```
+
+## Behavior
+
+- Either every value is set or every value is `null`, so checking one of them
+  is enough.
+- Both objects are read-only, at every level. A write throws a `TypeError`.
+- The values are available as soon as the module is imported. You can read them
+  at the top level of the script, outside a request.
+
+## Examples
+
+### Tag logs with the location
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+import { server } from "bunny.net:functions";
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  console.log(`[${server.zoneCode ?? "unknown"}] ${request.method} ${request.url}`);
+  return new Response("ok");
+});
+```
+
+### Pick the closest backend
+
+Compare the server's coordinates with your backends once, at the top level, and
+reuse the result for every request.
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+import { placement } from "bunny.net:functions";
+
+const BACKENDS = [
+  { url: "https://eu.example.com", latitude: 50.1, longitude: 8.7 },
+  { url: "https://us.example.com", latitude: 39.0, longitude: -77.5 },
+];
+
+function distance(a: { latitude: number; longitude: number }, b: typeof a) {
+  return Math.hypot(a.latitude - b.latitude, a.longitude - b.longitude);
+}
+
+const { latitude, longitude } = placement.location;
+const closest = latitude === null || longitude === null
+  ? BACKENDS[0]
+  : BACKENDS.reduce((best, backend) =>
+      distance(backend, { latitude, longitude }) <
+          distance(best, { latitude, longitude })
+        ? backend
+        : best
+    );
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  const url = new URL(request.url);
+  return fetch(closest.url + url.pathname + url.search);
+});
+```
+
+The comparison is a rough one on raw coordinates. It is enough to tell
+continents apart.
+
+## Local development
+
+`bunny.net:functions` exists only when the script runs on bunny.net. A local
+Deno or Node run can't resolve the import.
+
+## Related resources
+
+- [Runtime](/scripting/runtime) - The globals and modules a script can use
+- [Request](/scripting/request) - Details about the client, in `request.bunny`
+- [Regions and PoPs](/scripting/regions) - Where Edge Scripts run

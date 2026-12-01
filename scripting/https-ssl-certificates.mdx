@@ -107,6 +107,11 @@ The origin's own certificate is still verified as usual.
 Your pullzone origin fetch has their own configuration in the Pullzone. Those do
 not affects `fetch()` calls to other URLs.
 
+A `fetch()` that passes its own `client` resolves the hostname through public
+DNS, also when the URL points to your Pull Zone origin. Without a `client`, a
+`fetch()` to the origin hostname goes to the origin server the CDN selected for
+the request. See [origin override](/scripting/origin-override).
+
 ## Troubleshooting
 
 <AccordionGroup>

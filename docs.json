@@ -526,6 +526,9 @@
                 "group": "APIs",
                 "pages": [
                   "scripting/runtime",
+                  "scripting/origin-override",
+                  "scripting/request",
+                  "scripting/functions",
                   {
                     "group": "Cache API",
                     "pages": [
