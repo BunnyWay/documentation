@@ -89,11 +89,13 @@ For iOS and Android apps, the [iOS SDK](/stream/ios-sdk) and [Android SDK](/stre
 
 Libraries created before Bunny Player launched may still run the previous Plyr-based player at `iframe.mediadelivery.net`. Embed URLs on that host keep working while the legacy player is enabled for the library.
 
-<Note>
-  The legacy player is deprecated and will be removed in early 2027. Move your embeds to `player.mediadelivery.net` before then. If you customised it with custom head HTML, the [migration guide](/stream/custom-head-html-migration-guide) maps the old selectors to the new ones.
-</Note>
+<Warning>
+  We're deprecating the legacy player on February 28, 2027. On that date, we'll automatically update every legacy embed and direct play URL on `iframe.mediadelivery.net` to load Bunny Player, and the legacy player will no longer be supported. Switch your libraries to Bunny Player before February 28, 2027 to avoid playback disruptions. If your libraries already use Bunny Player, you don't need to do anything.
+</Warning>
 
-To switch a library between players in the dashboard, open **Stream**, select the library, open **Player Settings**, and toggle **Enable legacy player**.
+### Switch to Bunny Player
+
+To switch a library in the dashboard, open **Stream**, select the library, open **Player Settings**, and turn off **Enable legacy player**.
 
 <Frame>
   <img
@@ -118,4 +120,6 @@ curl https://api.bunny.net/videolibrary/<library_id> \
   -d '{"PlayerVersion": 2}'
 ```
 
-Changing the player does not rewrite embed codes you have already published. Update those URLs to `player.mediadelivery.net/embed/` yourself.
+Switching the player doesn't rewrite embed codes you've already published. Update those URLs to `player.mediadelivery.net/embed/` as well.
+
+If you customized the legacy player with custom head HTML, update your customizations before February 28, 2027. Bunny Player uses different selectors, and the [custom head HTML migration guide](/stream/custom-head-html-migration-guide) maps the old ones to the new ones.
