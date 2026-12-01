@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-01" tags={["Stream","(Improvement)"]}>
+  ## Legacy Stream player retires on February 28, 2027
+
+  We're deprecating the legacy Plyr-based Stream player on February 28, 2027. On that date, every legacy embed and direct play URL on `iframe.mediadelivery.net` will load Bunny Player, and the legacy player will no longer be supported. Libraries that already use Bunny Player need no changes.
+
+  To switch a library, open **Player Settings** and turn off **Enable legacy player**, or set `PlayerVersion` to `2` through the API. If you customized the legacy player with custom head HTML, update your selectors with the [custom head HTML migration guide](/stream/custom-head-html-migration-guide) before the deadline. [Learn more](/stream/player#legacy-player)
+</Update>
+
 <Update label="2026-11-26" tags={["Magic Containers","(New)"]}>
   ## Console for Magic Containers
 
