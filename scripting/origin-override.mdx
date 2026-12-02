@@ -3,10 +3,9 @@ title: "Origin override"
 description: "Control whether a fetch from an Edge Script to your Pull Zone origin goes to the origin server the CDN selected or resolves the hostname through public DNS."
 ---
 
-While a script handles a request, a `fetch()` to your Pull Zone's origin
-hostname goes to the origin server the CDN selected for that request. The
-script and the CDN then reach the same server. This is the origin override,
-and it is on by default.
+With the origin override, a `fetch()` to your Pull Zone's origin hostname goes
+to the origin server the CDN selected for the request your script is handling.
+The script and the CDN then reach the same server. It's on by default.
 
 Turn it off when a `fetch()` to that hostname should resolve it through public
 DNS instead. You can set it at three levels:
@@ -63,7 +62,7 @@ BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
 A `Request` keeps its setting through `clone()` and `new Request(request,
 init)`, unless `init` sets its own.
 
-## When it does not apply
+## When it doesn't apply
 
 The origin override never applies to:
 
@@ -72,7 +71,7 @@ The origin override never applies to:
 - a fetch made outside a request, such as top-level code;
 - a request served from Perma-Cache.
 
-These fetches resolve the hostname through public DNS.
+In these cases, a fetch resolves the hostname through public DNS.
 
 ## Related resources
 

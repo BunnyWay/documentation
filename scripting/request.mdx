@@ -1,6 +1,6 @@
 ---
 title: "Request"
-description: "What the Request an Edge Script receives contains: the URL, headers, body, abort signal, and the bunny object that describes the client."
+description: "Reference for the Request an Edge Script receives: the URL, headers, body, abort signal, and the bunny object that describes the client."
 ---
 
 bunny.net hands every incoming request to your script as a standard
@@ -70,8 +70,9 @@ const upstream = await fetch("https://api.example.com/report", {
 
 ## `request.bunny`
 
-`request.bunny` describes where the request comes from. Use it to route by
-country, localize content, or filter traffic.
+`request.bunny` describes the client that made the request, except for `pop`,
+which names the location that received it. Use it to route by country,
+localize content, or filter traffic.
 
 | Property     | Type              | Example         | Description                                                                                                                              |
 | ------------ | ----------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,12 +86,8 @@ country, localize content, or filter traffic.
 `regionCode` has no country prefix: a client in Brittany, France (`FR-BRE` in
 ISO 3166-2) has `country` set to `"FR"` and `regionCode` set to `"BRE"`.
 
-Every property describes the client that made the request, except `pop`.
-
 A property is `null` when its value is not known for the request, so check for
-`null` before you use one.
-
-The object is read-only. A script can't change its properties.
+`null` before you use one. The object is read-only.
 
 To read where the script itself runs, import
 [`bunny.net:functions`](/scripting/functions).

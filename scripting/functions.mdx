@@ -1,5 +1,5 @@
 ---
-title: "Utility functions available inside a script"
+title: "Read the server and location of a script"
 sidebarTitle: "bunny.net:functions"
 description: "Reference for the bunny.net:functions module, which tells an Edge Script which server runs it and where that server is."
 ---
@@ -44,7 +44,7 @@ The server the script runs on.
 | Property          | Type             | Example | Description                                                              |
 | ----------------- | ---------------- | ------- | ------------------------------------------------------------------------ |
 | `server.id`       | `number \| null` | `1215`  | Identifier of the server.                                                |
-| `server.zoneCode` | `string \| null` | `"UK"`  | Bunny region of the server. See [Regions and PoPs](/scripting/regions). |
+| `server.zoneCode` | `string \| null` | `"UK"`  | PoP code of the server. See [Regions and PoPs](/scripting/regions).     |
 
 ### `placement`
 
@@ -134,7 +134,10 @@ BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
 });
 ```
 
-The comparison is a rough one on raw coordinates. It is enough to tell
+The script checks both coordinates for `null` so that TypeScript narrows each
+one to `number`.
+
+The comparison is a rough one on raw coordinates. It's enough to tell
 continents apart.
 
 ## Local development

@@ -6,7 +6,7 @@ description: "Send visitors from specific countries to a different origin using 
 bunny.net sets the visitor's country code on every request, in [`request.bunny.country`](/scripting/request#request-bunny). This script reads it and routes the listed countries to a second origin.
 
 ```typescript
-import * as BunnySDK from "@bunny.net/edgescript-sdk";
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
 
 const PRIMARY = "https://primary.example.com";
 const ALTERNATE = "https://alternate.example.com";

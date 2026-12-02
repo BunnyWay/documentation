@@ -3,16 +3,16 @@ title: "Limits"
 description: "Execution limits for Edge Scripts, covering CPU time, memory, subrequests, script size, and environment variables."
 ---
 
-| Feature                          | Limit  | Description                                          |
-| -------------------------------- | ------ | ---------------------------------------------------- |
-| CPU Time per request             | 30s    | Maximum CPU time allocated per request.              |
-| Active memory                    | 128 MB | Maximum memory available to isolate instance.        |
-| Subrequests                      | 50     | Number of subrequests a script can make per request. |
+| Feature                          | Limit  | Description                                            |
+| -------------------------------- | ------ | ------------------------------------------------------ |
+| CPU Time per request             | 30s    | Maximum CPU time allocated per request.                |
+| Active memory                    | 128 MB | Maximum memory available to isolate instance.          |
+| Subrequests                      | 50     | Number of subrequests a script can make per request.   |
 | Concurrent subrequests           | 10     | Number of subrequests a request can have open at once. |
-| Script size                      | 10 MB  | Maximum size of the script code.                     |
-| Startup time                     | 500ms  | Maximum time to startup the script.                  |
-| Environment variables per Script | 128    | Maximum number of environment variables per script.  |
-| Environment variable size        | 2KB    | Maximum size of environment variable value.          |
+| Script size                      | 10 MB  | Maximum size of the script code.                       |
+| Startup time                     | 500ms  | Maximum time to startup the script.                    |
+| Environment variables per Script | 128    | Maximum number of environment variables per script.    |
+| Environment variable size        | 2KB    | Maximum size of environment variable value.            |
 
 These limits cover typical use under normal operating conditions, and they keep one script from taking resources away from everyone else's.
 
@@ -39,7 +39,7 @@ A queued `fetch()` follows its `AbortSignal`. If the signal aborts or times out
 while the `fetch()` waits, the `fetch()` rejects and the request is never sent.
 
 ```ts
-// Rejects after 2 seconds, also when it spends them in the queue.
+// Rejects after 2 seconds, even when it spends them in the queue.
 const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
 ```
 
