@@ -15,7 +15,7 @@ MP4 Fallback exposes a direct MP4 URL for each video alongside the default HLS s
 </Frame>
 
 - **Only videos uploaded after enabling MP4 Fallback will generate the MP4 file.** To add MP4 files to an existing video, [re-encode it](#add-mp4-files-to-existing-videos).
-- An MP4 file is generated for each resolution enabled in your library's [encoding settings](/stream/encoding#enabled-resolutions), up to a maximum of 1080p. For example, a 1080p video in a library with 240p, 360p, 480p, 720p and 1080p enabled gets an MP4 file at each of those five resolutions.
+- An MP4 file is generated for each resolution enabled in your library's [encoding settings](/stream/encoding#enabled-resolutions), up to a maximum of 1080p. For example, a 1080p video in a library with 240p, 360p, 480p, 720p and 1080p enabled gets an MP4 file at each of those five resolutions. The one exception is a library with a single enabled resolution above 1080p, such as 2160p only. In that case, an MP4 file is generated at that resolution.
 - We do not upscale videos. A 1080p MP4 cannot be generated if the original video is only 480p, but `play_480p.mp4` and any lower enabled resolutions would work.
 - MP4 Fallback is not available on libraries with [MediaCage DRM](/stream/mediacage-basic#no-mp4-fallback-and-early-play-support) enabled.
 
@@ -47,8 +47,9 @@ const response = await fetch(`https://api.bunny.net/videolibrary/${libraryId}`, 
   body: JSON.stringify({ EnableMP4Fallback: true }),
 });
 
-const library = await response.json();
-console.log(library.EnableMP4Fallback); // true
+if (!response.ok) {
+  throw new Error(`Update failed with status ${response.status}`);
+}
 ```
 
 ```python Python
@@ -65,18 +66,20 @@ response = requests.post(
     json={"EnableMP4Fallback": True},
 )
 
-print(response.json()["EnableMP4Fallback"])  # True
+response.raise_for_status()
 ```
 
 </CodeGroup>
 
-A successful request returns `200` with the updated video library. Only the fields you include in the request body are changed. To check the current setting later, call [Get Video Library](/api-reference/core/stream-video-library/get-video-library) and read `EnableMP4Fallback` from the response. To turn MP4 Fallback off, send `"EnableMP4Fallback": false`.
+A `2xx` status means the setting was saved. The response may have no body, so don't rely on it to read the new value. Only the fields you include in the request body are changed. To confirm the setting, call [Get Video Library](/api-reference/core/stream-video-library/get-video-library) and read `EnableMP4Fallback` from the response. To turn MP4 Fallback off, send `"EnableMP4Fallback": false`.
 
 You can also change this setting from the command line with [`bunny stream libraries update`](/cli/commands/stream#library-settings-flags), for example `bunny stream libraries update my-library --mp4-fallback`.
 
 ### Add MP4 files to existing videos
 
 Enabling MP4 Fallback on the library does not add MP4 files to videos that are already encoded. To generate them for an existing video, call [Reencode Video](/api-reference/stream/manage-videos/reencode-video) after MP4 Fallback is enabled on the library. This endpoint uses the library API key.
+
+Re-encoding needs the video's original file, so it only works for videos uploaded while [Keep original files](/stream/encoding#keep-original-files) was enabled. For other videos, the request returns `400` with `Original file is missing`, and you need to upload the video again to get MP4 files.
 
 ```bash
 curl --request POST \
@@ -232,7 +235,7 @@ In a mobile or desktop app, download the MP4 with your platform's HTTP client, s
 Your library's [security settings](/stream/security-options) also apply to MP4 downloads:
 
 - **Block Direct URL File Access** rejects requests that don't come from one of your allowed domains. This includes pasting the URL into a browser address bar or downloading with `curl`, which return `403`.
-- **CDN token authentication** requires every MP4 URL to be signed. Generate a signed URL as described in [Token Authentication](/cdn/security/token-authentication). The token only needs to be valid when the download starts. The downloaded file keeps playing offline after the token expires.
+- **CDN token authentication** requires every MP4 URL to be signed. Generate a signed URL as described in [Token Authentication](/cdn/security/token-authentication). The token is checked on every request, so choose an expiry long enough to cover the whole download, including any resumed or retried requests. Once the download is complete, the file keeps playing offline after the token expires.
 - **MediaCage DRM** disables MP4 Fallback entirely.
 
 <Warning>
@@ -259,6 +262,6 @@ Your library's [security settings](/stream/security-options) also apply to MP4 d
   </Accordion>
 
   <Accordion title="hasMP4Fallback is false, but MP4 Fallback is enabled on my library">
-    The video was most likely uploaded before MP4 Fallback was turned on. MP4 files are only generated during encoding, so videos uploaded before the change don't have them. [Re-encode the video](#add-mp4-files-to-existing-videos) to generate them. If you have just uploaded or re-encoded it, confirm that encoding has finished (`status` is `4`).
+    The video was most likely uploaded before MP4 Fallback was turned on. MP4 files are only generated during encoding, so videos uploaded before the change don't have them. [Re-encode the video](#add-mp4-files-to-existing-videos) to generate them, or upload it again if its original file wasn't kept. If you have just uploaded or re-encoded it, confirm that encoding has finished (`status` is `4`).
   </Accordion>
 </AccordionGroup>
