@@ -76,6 +76,10 @@ If you hit one of these limits:
 2. Implement exponential backoff retry logic (and honor the `Retry-After` header when present)
 3. Distribute requests across longer time periods
 
+## Storage zone names
+
+After you delete a storage zone, you can reuse its name for a new zone. The name becomes available once the deletion completes, which can take a couple of days.
+
 ## File and directory naming
 
 When naming files and folders in Bunny Storage:

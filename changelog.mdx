@@ -41,6 +41,12 @@ rss: true
   These rules reduce exposure to specific attack paths but are not a complete fix. Update the affected runtime or application to a patched release when available. Security updates are always the permanent fix.
 </Update>
 
+<Update label="2026-11-12" tags={["Storage","(Improvement)"]}>
+  ## Reuse storage zone names after deletion
+
+  You can now reuse the name of a deleted storage zone. Previously, the name stayed unavailable after the zone was deleted, so you had to pick a new one. The name becomes available once the deletion completes, which can take a couple of days. [Learn more](/storage/limits#storage-zone-names)
+</Update>
+
 <Update label="2026-11-12" tags={["Stream","(New)"]}>
   ## Geo-blocking for Stream
 
