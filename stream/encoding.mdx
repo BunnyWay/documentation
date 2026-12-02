@@ -29,7 +29,7 @@ Configures the list of resolutions that the uploaded videos will be transcoded t
 Configures the list of resolutions that the uploaded videos will be transcoded to. Each resolution comes with a pre-tuned bitrate that provides a great ratio of picture quality and bandwidth usage, but you can fine-tune this by clicking on the bitrate number in the Enabled Resolutions list. Then, you can configure the specific bitrates in which your videos will be encoded in.
 
 <Note>
-  Each enabled resolution is a separate encoding job, so a library with five resolutions enabled takes proportionally longer to process than one with two. The same applies if MP4 fallback or multiple output codecs are turned on.
+  Each enabled resolution is a separate encoding job, so a library with five resolutions enabled takes proportionally longer to process than one with two. The same applies if [MP4 fallback](/stream/mp4-downloads) or multiple output codecs are turned on.
 </Note>
 
 ## Keep original files
@@ -69,7 +69,7 @@ Please keep in mind that for a video to be tagged, this option **has to be enabl
 Generates an MP4 video for each of your enabled resolutions, up to 1080p. If a single resolution above 1080p is the only one enabled, such as 2160p, an MP4 is generated at that resolution. Note that this option must be enabled before uploading a video, as the MP4 video is only generated during encoding. To add MP4 files to a video uploaded earlier, [re-encode it](/stream/mp4-downloads#add-mp4-files-to-existing-videos). This requires the video's original file to have been kept.
 
 <Info>
-  [For more information more about how to construct an MP4 URL](/stream/storage-structure#mp4-fallback-url).
+  See [MP4 Fallback](/stream/mp4-downloads) for how to build MP4 URLs, enable the setting with the API, check which videos have MP4 files, and use them for offline downloads.
 </Info>
 
 ## Enabled Resolutions
@@ -89,7 +89,7 @@ You can view how much storage your encoded video is using via clicking the (i) i
 A summary will appear with a breakdown of your video storage usage giving per-video breakdown of your storage consumption:
 
 - Codec (H264, H265, AV1, VP9)
-- MP4 (MP4 fallback)
+- MP4 ([MP4 fallback](/stream/mp4-downloads))
 - Original (Keep original files)
 - Other (Preview animations, thumbnails, watermarks and captions)
 - Total

@@ -225,7 +225,34 @@ To offer downloads on your own website or app, give viewers a link to the MP4 UR
 </a>
 ```
 
-Because the file is served from your Stream pull zone rather than your own domain, browsers ignore the HTML `download` attribute on this link. Most browsers will open the video in a new tab, where viewers can save it from the player menu or with **Save as**.
+Because the file is served from your Stream pull zone rather than your own domain, browsers ignore the HTML `download` attribute on this link. By default, most browsers will open the video in a new tab, where viewers can save it from the player menu or with **Save as**. To make the link download the file straight away, [add a Force Download Edge Rule](#make-mp4-links-download-instead-of-play).
+
+### Make MP4 links download instead of play
+
+Stream has no setting to force MP4 files to download, but you can add one with an [Edge Rule](/cdn/edge-rules) on your library's pull zone.
+
+<Steps>
+  <Step title="Open your library's pull zone">
+    In the dashboard, go to **Stream** > your library > **API**, and under **Pull Zone** click **Manage**.
+  </Step>
+  <Step title="Add an Edge Rule">
+    Open the **Edge Rules** tab and click **Add Edge Rule**.
+  </Step>
+  <Step title="Set the action">
+    Set the action to **Force Download**.
+  </Step>
+  <Step title="Set the trigger">
+    Add a **Request URL** condition with the following pattern, then save the rule:
+
+    ```
+    */play_*.mp4
+    ```
+
+    This matches only the MP4 fallback files, so HLS playback, thumbnails and previews are not affected. See [Trigger Paths](/cdn/edge-rules/trigger-path) for more on wildcard patterns.
+  </Step>
+</Steps>
+
+Opening an MP4 fallback URL in a browser now downloads the file instead of playing it in a new tab. Trigger paths ignore query strings, so the rule also applies to URLs signed with [token authentication](/cdn/security/token-authentication).
 
 In a mobile or desktop app, download the MP4 with your platform's HTTP client, save it to the app's local storage, and play the local file with the native video player. Store the file in the app's private storage if you don't want it to appear in the device's photo or media library.
 
