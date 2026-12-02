@@ -239,14 +239,16 @@ Stream has no setting to force MP4 files to download, but you can add one with a
     Open the **Edge Rules** tab and click **Add Edge Rule**.
   </Step>
   <Step title="Set the action">
-    Set the action to **Force Download**.
+    Select **Force Download** as the action.
   </Step>
-  <Step title="Set the trigger">
-    Add a **Request URL** condition with the following pattern, then save the rule:
+  <Step title="Set the condition">
+    Under **Conditions**, choose **Request URL**, keep **Match any** selected, and enter the following pattern. Then save the rule.
 
     ```
     */play_*.mp4
     ```
+
+    To limit the rule to a single library, use the full pull zone hostname instead, for example `https://vz-xxxxxxxx-xxx.b-cdn.net/*/play_*.mp4`.
 
     This matches only the MP4 fallback files, so HLS playback, thumbnails and previews are not affected. See [Trigger Paths](/cdn/edge-rules/trigger-path) for more on wildcard patterns.
   </Step>
