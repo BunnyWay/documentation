@@ -3,19 +3,154 @@ title: "MP4 Fallback"
 description: "The bunny.net Stream platform offers MP4 URL access to some resolutions of video enabled, which may be useful in an environment where HLS playback or using our player is not possible (e.g. for legacy devices)."
 ---
 
-MP4 Fallback exposes a direct MP4 URL for each video alongside the default HLS stream — useful for legacy devices, environments without a player, or downloadable content. The sections below cover how to enable it, how to construct the URLs, and the security considerations to be aware of.
+MP4 Fallback exposes a direct MP4 URL for each video alongside the default HLS stream — useful for legacy devices, environments without a player, or downloadable content. The sections below cover how to enable it, how to construct the URLs, how to use the files for offline downloads and local playback, and the security considerations to be aware of.
 
 ## Prerequisites
 
 - You must have a [Video Library created](/stream/quickstart#creating-a-video-library).
-- You need to have MP4 Fallback enabled under the encoding tab of the created video library
+- You need to have MP4 Fallback enabled under the encoding tab of the created video library, or [through the API](#enable-mp4-fallback-with-the-api).
 
 <Frame>
   ![Enable MP4 Fallback](/images/stream/enable-mp4-fallback.png)
 </Frame>
 
-- **Only videos uploaded after enabling MP4 Fallback will generate the MP4 file. Please keep in mind that the fallbacks go up to a maximum of 1080P in quality if the original permits.**
-- In addition to the above, we do not upscale videos. A 1080P fallback for example cannot be generated if the maximum quality of the original video is 480P, but in that case then play\_480p.mp4 would work.
+- **Only videos uploaded after enabling MP4 Fallback will generate the MP4 file.** To add MP4 files to an existing video, [re-encode it](#add-mp4-files-to-existing-videos).
+- An MP4 file is generated for each resolution enabled in your library's [encoding settings](/stream/encoding#enabled-resolutions), up to a maximum of 1080p. For example, a 1080p video in a library with 240p, 360p, 480p, 720p and 1080p enabled gets an MP4 file at each of those five resolutions.
+- We do not upscale videos. A 1080p MP4 cannot be generated if the original video is only 480p, but `play_480p.mp4` and any lower enabled resolutions would work.
+- MP4 Fallback is not available on libraries with [MediaCage DRM](/stream/mediacage-basic#no-mp4-fallback-and-early-play-support) enabled.
+
+## Enable MP4 Fallback with the API
+
+Call [Update Video Library](/api-reference/core/stream-video-library/update-video-library) and set `EnableMP4Fallback` to `true`. This endpoint uses your account API key, not the library API key.
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url https://api.bunny.net/videolibrary/{libraryId} \
+  --header 'AccessKey: YOUR_ACCOUNT_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "EnableMP4Fallback": true
+  }'
+```
+
+```javascript JavaScript
+const libraryId = 12345;
+
+const response = await fetch(`https://api.bunny.net/videolibrary/${libraryId}`, {
+  method: "POST",
+  headers: {
+    AccessKey: "YOUR_ACCOUNT_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ EnableMP4Fallback: true }),
+});
+
+const library = await response.json();
+console.log(library.EnableMP4Fallback); // true
+```
+
+```python Python
+import requests
+
+library_id = 12345
+
+response = requests.post(
+    f"https://api.bunny.net/videolibrary/{library_id}",
+    headers={
+        "AccessKey": "YOUR_ACCOUNT_API_KEY",
+        "Content-Type": "application/json",
+    },
+    json={"EnableMP4Fallback": True},
+)
+
+print(response.json()["EnableMP4Fallback"])  # True
+```
+
+</CodeGroup>
+
+A successful request returns `200` with the updated video library. Only the fields you include in the request body are changed. To check the current setting later, call [Get Video Library](/api-reference/core/stream-video-library/get-video-library) and read `EnableMP4Fallback` from the response. To turn MP4 Fallback off, send `"EnableMP4Fallback": false`.
+
+You can also change this setting from the command line with [`bunny stream libraries update`](/cli/commands/stream#library-settings-flags), for example `bunny stream libraries update my-library --mp4-fallback`.
+
+### Add MP4 files to existing videos
+
+Enabling MP4 Fallback on the library does not add MP4 files to videos that are already encoded. To generate them for an existing video, call [Reencode Video](/api-reference/stream/manage-videos/reencode-video) after MP4 Fallback is enabled on the library. This endpoint uses the library API key.
+
+```bash
+curl --request POST \
+  --url https://video.bunnycdn.com/library/{libraryId}/videos/{videoId}/reencode \
+  --header 'AccessKey: YOUR_LIBRARY_API_KEY'
+```
+
+The video is encoded again with the library's current encoding settings, including MP4 Fallback. Once encoding finishes, [check the video](#check-if-a-video-has-mp4-fallback) to confirm `hasMP4Fallback` is `true`.
+
+<Note>
+  Re-encoding adds to your encoding time, and the new MP4 files add to your storage usage. See [Pricing](/stream/pricing) for details.
+</Note>
+
+## Check if a video has MP4 Fallback
+
+The library setting only tells you whether new uploads will get MP4 files. To check a specific video, call [Get Video](/api-reference/stream/manage-videos/get-video) and read `hasMP4Fallback`. This endpoint uses the library API key, which you can find in your video library under **API**.
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url https://video.bunnycdn.com/library/{libraryId}/videos/{videoId} \
+  --header 'AccessKey: YOUR_LIBRARY_API_KEY'
+```
+
+```javascript JavaScript
+const libraryId = 12345;
+const videoId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+
+const response = await fetch(
+  `https://video.bunnycdn.com/library/${libraryId}/videos/${videoId}`,
+  { headers: { AccessKey: "YOUR_LIBRARY_API_KEY" } }
+);
+
+const video = await response.json();
+console.log(video.hasMP4Fallback); // true
+console.log(video.availableResolutions); // "240p,360p,720p,1080p"
+```
+
+```python Python
+import requests
+
+library_id = 12345
+video_id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+
+response = requests.get(
+    f"https://video.bunnycdn.com/library/{library_id}/videos/{video_id}",
+    headers={"AccessKey": "YOUR_LIBRARY_API_KEY"},
+)
+
+video = response.json()
+print(video["hasMP4Fallback"])  # True
+print(video["availableResolutions"])  # "240p,360p,720p,1080p"
+```
+
+</CodeGroup>
+
+```json Example response (trimmed)
+{
+  "guid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "title": "Product demo",
+  "status": 4,
+  "width": 1920,
+  "height": 1080,
+  "availableResolutions": "240p,360p,720p,1080p",
+  "hasMP4Fallback": true
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `hasMP4Fallback` | `true` if MP4 files were generated for this video. If `false`, no `play_{height}p.mp4` URL will work for it. |
+| `availableResolutions` | The resolutions the video was encoded in. Each of these up to 1080p has a matching `play_{height}p.mp4` file. |
+| `status` | `4` means encoding has finished. MP4 files are generated during encoding, so wait for this before requesting them. |
 
 ## How to retrieve the MP4 URL?
 
@@ -53,6 +188,57 @@ The final link should appear as follows:
 https://pull_zone_url.b-cdn.net/video_id/play_1080p.mp4
 ```
 
+## Offline downloads and local playback
+
+An MP4 fallback file is a single, self-contained video file. Once downloaded, it plays without an internet connection in any standard media player, such as VLC, QuickTime, Windows Media Player, a web browser, or the built-in player on a phone. This makes it the simplest way to take a Stream video offline.
+
+### Download a video for yourself
+
+<Steps>
+  <Step title="Pick a resolution">
+    Choose the resolution you need from the MP4 URLs on the video page, or from `availableResolutions` in the [Get Video](#check-if-a-video-has-mp4-fallback) response. Higher resolutions look better but produce larger files.
+  </Step>
+  <Step title="Download the file">
+    Download it from the dashboard as shown in [How to retrieve the MP4 URL?](#how-to-retrieve-the-mp4-url), or from the command line:
+
+    ```bash
+    curl -o product-demo.mp4 \
+      https://pull_zone_url.b-cdn.net/video_id/play_720p.mp4
+    ```
+  </Step>
+  <Step title="Play it locally">
+    Open the downloaded `.mp4` file in any media player. No player embed, HLS support or network connection is needed.
+  </Step>
+</Steps>
+
+If you need captions offline, download them separately. Caption files are stored next to the video at `https://pull_zone_url.b-cdn.net/video_id/captions/{lang}.vtt`, and most desktop players, such as VLC, can load a `.vtt` file alongside the video.
+
+### Let your viewers download videos
+
+To offer downloads on your own website or app, give viewers a link to the MP4 URL for the resolution you want them to have:
+
+```html
+<a href="https://pull_zone_url.b-cdn.net/video_id/play_720p.mp4">
+  Download video (720p)
+</a>
+```
+
+Because the file is served from your Stream pull zone rather than your own domain, browsers ignore the HTML `download` attribute on this link. Most browsers will open the video in a new tab, where viewers can save it from the player menu or with **Save as**.
+
+In a mobile or desktop app, download the MP4 with your platform's HTTP client, save it to the app's local storage, and play the local file with the native video player. Store the file in the app's private storage if you don't want it to appear in the device's photo or media library.
+
+### Downloads and security settings
+
+Your library's [security settings](/stream/security-options) also apply to MP4 downloads:
+
+- **Block Direct URL File Access** rejects requests that don't come from one of your allowed domains. This includes pasting the URL into a browser address bar or downloading with `curl`, which return `403`.
+- **CDN token authentication** requires every MP4 URL to be signed. Generate a signed URL as described in [Token Authentication](/cdn/security/token-authentication). The token only needs to be valid when the download starts. The downloaded file keeps playing offline after the token expires.
+- **MediaCage DRM** disables MP4 Fallback entirely.
+
+<Warning>
+  A downloaded MP4 file is an unprotected copy of your video. Anyone who has the file can play it and share it, and you can't revoke access afterwards. Only enable MP4 Fallback on libraries where offline copies are acceptable.
+</Warning>
+
 ## Troubleshooting
 
 <AccordionGroup>
@@ -65,9 +251,14 @@ https://pull_zone_url.b-cdn.net/video_id/play_1080p.mp4
   </Accordion>
 
   <Accordion title="I'm getting a 404 error">
-    This is most likely due to one of two things:
+    This is most likely due to one of three things:
 
     - An incorrect URL construction.
     - The fallback resolution you want to use does not exist.
+    - The video has no MP4 files. Check `hasMP4Fallback` with the [Get Video](#check-if-a-video-has-mp4-fallback) endpoint.
+  </Accordion>
+
+  <Accordion title="hasMP4Fallback is false, but MP4 Fallback is enabled on my library">
+    The video was most likely uploaded before MP4 Fallback was turned on. MP4 files are only generated during encoding, so videos uploaded before the change don't have them. [Re-encode the video](#add-mp4-files-to-existing-videos) to generate them. If you have just uploaded or re-encoded it, confirm that encoding has finished (`status` is `4`).
   </Accordion>
 </AccordionGroup>
