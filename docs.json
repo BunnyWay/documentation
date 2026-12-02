@@ -21,6 +21,12 @@
   "metadata": {
     "timestamp": true
   },
+    "integrations": {
+    "mixpanel": {
+      "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
+      "region": "eu"
+    }
+  },
   "navbar": {
     "primary": {
       "type": "button",
