@@ -47,9 +47,8 @@ const response = await fetch(`https://api.bunny.net/videolibrary/${libraryId}`, 
   body: JSON.stringify({ EnableMP4Fallback: true }),
 });
 
-if (!response.ok) {
-  throw new Error(`Update failed with status ${response.status}`);
-}
+const library = await response.json();
+console.log(library.EnableMP4Fallback); // true
 ```
 
 ```python Python
@@ -66,12 +65,12 @@ response = requests.post(
     json={"EnableMP4Fallback": True},
 )
 
-response.raise_for_status()
+print(response.json()["EnableMP4Fallback"])  # True
 ```
 
 </CodeGroup>
 
-A `2xx` status means the setting was saved. The response may have no body, so don't rely on it to read the new value. Only the fields you include in the request body are changed. To confirm the setting, call [Get Video Library](/api-reference/core/stream-video-library/get-video-library) and read `EnableMP4Fallback` from the response. To turn MP4 Fallback off, send `"EnableMP4Fallback": false`.
+A successful request returns `200` with the updated video library, where `EnableMP4Fallback` shows the new value. Only the fields you include in the request body are changed. To check the current setting later, call [Get Video Library](/api-reference/core/stream-video-library/get-video-library) and read `EnableMP4Fallback` from the response. To turn MP4 Fallback off, send `"EnableMP4Fallback": false`.
 
 You can also change this setting from the command line with [`bunny stream libraries update`](/cli/commands/stream#library-settings-flags), for example `bunny stream libraries update my-library --mp4-fallback`.
 
