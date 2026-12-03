@@ -21,6 +21,12 @@
   "metadata": {
     "timestamp": true
   },
+    "integrations": {
+    "mixpanel": {
+      "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
+      "region": "eu"
+    }
+  },
   "navbar": {
     "primary": {
       "type": "button",
@@ -366,6 +372,7 @@
                   "magic-containers/monitoring",
                   "magic-containers/logs",
                   "magic-containers/log-forwarding",
+                  "magic-containers/console",
                   "magic-containers/health-checks"
                 ]
               },
@@ -525,6 +532,9 @@
                 "group": "APIs",
                 "pages": [
                   "scripting/runtime",
+                  "scripting/origin-override",
+                  "scripting/request",
+                  "scripting/functions",
                   {
                     "group": "Cache API",
                     "pages": [
@@ -1179,14 +1189,16 @@
                 "group": "cPanel",
                 "pages": [
                   "integrations/cpanel/index",
-                  "integrations/cpanel/quickstart"
+                  "integrations/cpanel/quickstart",
+                  "integrations/cpanel/changelog"
                 ]
               },
               {
                 "group": "Guides",
                 "pages": [
                   "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers"
+                  "integrations/cpanel/custom-nameservers",
+                  "integrations/cpanel/whmcs-product-addon"
                 ]
               }
             ]
