@@ -99,7 +99,7 @@ The summary at the top shows the total number of pods, volumes, containers, and 
 
 ### Add a volume
 
-Select **Add Volume** below the table. Choose the container that mounts the volume and its mount path, then enter a name and a size up to the [maximum volume size](#limits). You can extend a volume later, but you can't reduce it.
+Select **Add Volume** below the table. Choose the container that mounts the volume and its mount path, then enter a name and a size up to the [maximum volume size](#limits). You can extend a volume later, but you can't shrink it.
 
 Your pods restart once with the new volume, following a [rolling update](/magic-containers/rolling-updates#applications-with-persistent-volumes). **Add Volume** is disabled once your application has the [maximum number of volumes](#limits).
 
