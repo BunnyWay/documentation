@@ -4,6 +4,16 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-02" tags={["Edge Scripting","(New)"]}>
+  ## Client details, origin override, and server location in Edge Scripts
+
+  Edge Scripts can now read details about the client from [`request.bunny`](/scripting/request#request-bunny): country, region, IP address, JA4 fingerprint, whether the device is mobile, and the PoP that received the request. Use it to route by country or filter traffic. Each value is typed, and `null` when it isn't known.
+
+  To read where the script itself runs, import the built-in [`bunny.net:functions`](/scripting/functions) module. It returns the server's ID, PoP code, country, and coordinates, for example to tag logs by location or pick the closest backend.
+
+  A `fetch()` to your Pull Zone's origin hostname goes to the origin server the CDN selected for the request. Turn off this origin override for one fetch, for one `Request`, or for the whole script with `Bunny.v1.setOriginOverride(false)` to resolve the hostname through public DNS instead. [Learn more](/scripting/origin-override)
+</Update>
+
 <Update label="2026-12-01" tags={["Database","(New)"]}>
   ## Manage Bunny Database over the API (Public Preview)
 
