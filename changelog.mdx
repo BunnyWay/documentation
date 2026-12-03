@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-03">
+  ## Scoped API keys
+
+  You can now create API keys that only reach the products, actions, resources, and IP addresses you choose, and that expire on a date you set. Create them in the dashboard under **Account > Scoped API keys**, and send them in the same `AccessKey` header as your account API key.
+
+  Give each script, CI job, or integration its own key, so a leaked key can't reach the rest of your account. [Learn more](/account/scoped-api-keys)
+</Update>
+
 <Update label="2026-12-01" tags={["Database","(New)"]}>
   ## Manage Bunny Database over the API (Public Preview)
 
