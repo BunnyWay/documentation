@@ -72,6 +72,34 @@ BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
 });
 ```
 
+## Async context in timers
+
+A callback you schedule with `setTimeout`, `setInterval`, `setImmediate`, or
+`queueMicrotask` runs in the async context it was scheduled in. A value you
+store with `AsyncLocalStorage` while a script handles a request is still there
+when the timer fires.
+
+```typescript
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const requestId = new AsyncLocalStorage<string>();
+
+BunnySDK.net.http.serve((request: Request) =>
+  requestId.run(crypto.randomUUID(), async () => {
+    setTimeout(() => {
+      // Logs the ID of the request that scheduled the timer.
+      console.log(requestId.getStore());
+    }, 100);
+
+    return new Response("ok");
+  })
+);
+```
+
+Event listeners, `process.nextTick`, and the timers you import from
+`node:timers` don't carry the context.
+
 ## Runtime maintenance and compatibility
 
 Edge Scripting runs on our own customized Deno runtime. With Deno winding down
@@ -91,3 +119,6 @@ before Deno's support window ends.
 
 - [WebSocket](./websockets)
 - [Cache API](./cache)
+- [Origin override](./origin-override)
+- [Request](./request)
+- [Read the server and location of a script](./functions)

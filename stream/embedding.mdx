@@ -100,7 +100,9 @@ Boolean parameters accept `true`, `false`, `1` or `0`. Where the default is a li
 | **`muted`**            | `true`, `false`                                   | Starts the player muted. Takes precedence over a remembered mute preference.                                                                                                                                                                   | `false`                              |
 | **`loop`**             | `true`, `false`                                   | Replays the video automatically after it ends.                                                                                                                                                                                                 | `false`                              |
 | **`preload`**          | `true`, `false`                                   | Starts downloading the video before playback is requested so it starts faster.                                                                                                                                                                 | `true`                               |
-| **`t`**                | `30s`, `1h20m45s`, `hh:mm:ss`, `numeric`          | Sets the start time. Accepts hours/minutes/seconds notation, `hh:mm:ss`, or a plain number of seconds.                                                                                                                                         | `0`                                  |
+| **`t`**                | `30s`, `1h20m45s`, `hh:mm:ss`, `numeric`          | Sets the start time. Accepts hours/minutes/seconds notation, `hh:mm:ss`, or a plain number of seconds. When `start` is set, `t` is measured from `start`.                                                                                      | `0`                                  |
+| **`start`**            | `30s`, `1h20m45s`, `hh:mm:ss`, `numeric`          | Trims the video to begin at this time. Accepts the same formats as `t`. The progress bar starts at this point. Video on demand only. See [Play part of a video](#play-part-of-a-video).                                                        | `0`                                  |
+| **`end`**              | `30s`, `1h20m45s`, `hh:mm:ss`, `numeric`          | Trims the video to end at this time. Accepts the same formats as `t`. Playback stops here unless `loop` is on. Video on demand only. See [Play part of a video](#play-part-of-a-video).                                                        | end of the video                     |
 | **`captions`**         | caption language code, for example `en` or `en-auto` | Turns on the captions track with this language code when playback starts, overriding the viewer's remembered captions preference. Auto-generated (transcribed) captions use the language code with an `-auto` suffix, for example `en-auto`.                    | remembered preference, else off      |
 | **`lang`**             | UI language code, for example `de`                | Sets the language of the player interface.                                                                                                                                                                                                     | library setting, else `en`           |
 | **`playsinline`**      | `true`, `false`                                   | Plays the video inline on iPhone. When `false`, iOS opens its native fullscreen player on play.                                                                                                                                                | `true`                               |
@@ -114,6 +116,27 @@ Boolean parameters accept `true`, `false`, `1` or `0`. Where the default is a li
 | **`rememberSettings`** | `true`, `false`                                   | Stores viewer preferences (captions, volume, mute, speed, time display and playback position) in the browser. When `false`, nothing is saved or restored, including the position.                                                              | `true`                               |
 | **`levelCap`**         | `true`, `false`                                   | Caps the selected video quality at the player's rendered size so a small player does not download high resolutions.                                                                                                                            | `false`                              |
 | **`nativeHls`**        | `off`, `auto`, `safari`                           | Lets Safari play the HLS stream natively instead of through the player's HLS engine, which enables the audio track menu in iOS native fullscreen. `auto` applies on iPhone and iOS WebViews only. `safari` applies to every Safari, at the cost of quality selection and `levelCap`. Ignored for DRM videos. | `off`                                |
+
+### Play part of a video
+
+Use `start` and `end` to play only part of a video, without re-encoding or uploading a new copy. Both are measured from the beginning of the video and accept the same formats as `t`: a plain number of seconds, hours/minutes/seconds notation such as `1m30s`, or `hh:mm:ss`. This example plays from 20 seconds in to 60 seconds in:
+
+```text
+https://player.mediadelivery.net/embed/{video_library_id}/{video_id}?start=20&end=60
+```
+
+You can use either parameter on its own: `start=20` skips the first 20 seconds, and `end=60` stops playback at 60 seconds.
+
+When a video is trimmed:
+
+- The progress bar shows only the trimmed range, so viewers see a 40-second video in the example above.
+- Playback stops at `end`. With `loop=true`, the player replays the trimmed range from `start` to `end`.
+- `t` is measured from `start`, not from the beginning of the video. For example, `start=10&t=10` starts playback 20 seconds into the video.
+- `start` and `end` work on on-demand videos, including [live stream recordings](/stream/live/quickstart#trim-the-recording). They don't apply to a live broadcast.
+
+<Note>
+  Trimming changes what the player shows, not the stored video. The full video is still in your library, and anyone who removes the parameters from the URL can watch all of it.
+</Note>
 
 ## Direct play URL
 

@@ -21,6 +21,12 @@
   "metadata": {
     "timestamp": true
   },
+    "integrations": {
+    "mixpanel": {
+      "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
+      "region": "eu"
+    }
+  },
   "navbar": {
     "primary": {
       "type": "button",
@@ -367,6 +373,7 @@
                   "magic-containers/monitoring",
                   "magic-containers/logs",
                   "magic-containers/log-forwarding",
+                  "magic-containers/console",
                   "magic-containers/health-checks"
                 ]
               },
@@ -526,6 +533,9 @@
                 "group": "APIs",
                 "pages": [
                   "scripting/runtime",
+                  "scripting/origin-override",
+                  "scripting/request",
+                  "scripting/functions",
                   {
                     "group": "Cache API",
                     "pages": [
@@ -959,6 +969,26 @@
         ]
       },
       {
+        "product": "Fonts",
+        "icon": "type",
+        "description": "Privacy-first web fonts, compatible with Google Fonts",
+        "tabs": [
+          {
+            "tab": "Documentation",
+            "groups": [
+              {
+                "group": "Documentation",
+                "pages": [
+                  "fonts/index",
+                  "fonts/quickstart",
+                  "fonts/api"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "product": "DNS",
         "icon": "globe",
         "description": "Unlock the true power of DNS with an ultra-fast scriptable platform",
@@ -1075,7 +1105,8 @@
                   },
                   "database/replication",
                   "database/metrics",
-                  "database/durability-and-consistency"
+                  "database/durability-and-consistency",
+                  "database/api-reference"
                 ]
               }
             ]
@@ -1159,14 +1190,16 @@
                 "group": "cPanel",
                 "pages": [
                   "integrations/cpanel/index",
-                  "integrations/cpanel/quickstart"
+                  "integrations/cpanel/quickstart",
+                  "integrations/cpanel/changelog"
                 ]
               },
               {
                 "group": "Guides",
                 "pages": [
                   "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers"
+                  "integrations/cpanel/custom-nameservers",
+                  "integrations/cpanel/whmcs-product-addon"
                 ]
               }
             ]
@@ -1326,7 +1359,6 @@
               },
               {
                 "group": "Database API",
-                "hidden": true,
                 "openapi": {
                   "source": "https://api.bunny.net/database/docs/private/api.json",
                   "directory": "api-reference/database"
