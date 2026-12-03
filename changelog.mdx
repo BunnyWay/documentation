@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-14" tags={["Optimizer","(New)"]}>
+  ## Sell Bunny Optimizer and Shield Advanced as addons in the cPanel plugin
+
+  Version 0.4.0 of the bunny.net cPanel plugin replaces the **Bunny Optimizer** and **Bunny Shield** hosting package options with paid addons. Your customers buy one addon for each domain where they want Bunny Optimizer or Bunny Shield Advanced, and the plugin shows an upsell when they don't have enough. Bunny Shield Basic is now included for every account.
+
+  To sell the addons, install the new bunny.net WHMCS module, or set the `BUNNYNET_PAID_OPTIMIZER` and `BUNNYNET_PAID_SHIELD_ADVANCED` account fields from your own billing system with the WHM `modifyacct` API. If your customers already use Bunny Optimizer, provision their addons by hand when you upgrade. [Learn more](/integrations/cpanel/changelog)
+</Update>
+
 <Update label="2026-12-01" tags={["Database","(New)"]}>
   ## Manage Bunny Database over the API (Public Preview)
 
