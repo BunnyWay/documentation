@@ -1196,7 +1196,8 @@
                 "group": "Guides",
                 "pages": [
                   "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers"
+                  "integrations/cpanel/custom-nameservers",
+                  "integrations/cpanel/whmcs-product-addon"
                 ]
               }
             ]
