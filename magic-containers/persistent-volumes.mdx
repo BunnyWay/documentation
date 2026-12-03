@@ -80,10 +80,10 @@ Your application now has scalable persistent volumes attached to each container.
 
 ## Manage volumes
 
-The **Volumes** tab of your application shows every volume, where it is mounted, and the state of its instances. Use it to change mounts, extend volumes, and delete volumes you no longer need.
+The **Volumes** tab of your application shows every volume, where it is mounted, and the state of its instances. Use it to add volumes, change mounts, extend volumes, and delete volumes you no longer need.
 
 <Frame>
-  ![Volumes tab with two volumes, one detached and one attached to three containers](/images/magic-containers/persistent-volumes-overview.png)
+  ![Volumes tab with two volumes, one attached to three containers and one detached](/images/magic-containers/persistent-volumes-overview.png)
 </Frame>
 
 The summary at the top shows the total number of pods, volumes, containers, and the storage reserved by all volume instances. Each row in the table describes one volume:
@@ -96,6 +96,12 @@ The summary at the top shows the total number of pods, volumes, containers, and 
 | **Total Usage** | Space used across all instances, in GB                                                     |
 | **Containers**  | Number of containers that use the volume in running pods                                   |
 | **Status**      | The state of the volume, see [Volume status](#volume-status)                               |
+
+### Add a volume
+
+Select **Add Volume** below the table. Choose the container that mounts the volume and its mount path, then enter a name and a size up to the [maximum volume size](#limits). You can extend a volume later, but you can't reduce it.
+
+Your pods restart once with the new volume, following a [rolling update](/magic-containers/rolling-updates#applications-with-persistent-volumes). **Add Volume** is disabled once your application has the [maximum number of volumes](#limits).
 
 ### Volume status
 
@@ -133,7 +139,7 @@ A volume belongs to the pod, so every container in the pod can mount it, each at
     </Frame>
   </Step>
   <Step title="Choose the containers and paths">
-    Check each container that should mount the volume and enter its mount path. Uncheck a container to unmount the volume from it, or edit a path to move the mount.
+    Turn on each container that should mount the volume and enter its mount path. Turn off a container to unmount the volume from it, or edit a path to move the mount.
 
     The dialog lists your changes before you save them.
 
@@ -153,14 +159,14 @@ A volume belongs to the pod, so every container in the pod can mount it, each at
 
 Mount paths must be absolute, for example `/data`, and each path can be used by only one volume in a container. If a change can't be applied, for example because the path is already used by another volume, nothing is changed and the dialog stays open so you can fix it.
 
-Unchecking every container detaches the volume from the application. Its instances and data are kept until you delete the volume.
+Turning off every container detaches the volume from the application. Its instances and data are kept until you delete the volume.
 
 ### Other actions
 
 The **...** menu of a volume also offers:
 
 - **Extend volume size** - Increase the size of every instance of the volume, up to the [maximum volume size](#limits). Volumes are extended in place, without restarting your pods, and can't be reduced afterwards.
-- **Detach from all containers** - Unmount the volume from every container in one step. This is the same as unchecking every container in **Manage mounts**.
+- **Detach from all containers** - Unmount the volume from every container in one step, after you confirm. This is the same as turning off every container in **Manage mounts**. A detached volume keeps its data and is billed until you delete it.
 - **Delete volume** - Permanently delete the volume and all its instances. This is only available once the volume is **Detached**: no container mounts it and no pod uses it.
 
 <Warning>
