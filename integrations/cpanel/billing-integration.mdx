@@ -1,0 +1,38 @@
+---
+title: Billing integration
+---
+
+To allow your customers to purchase addons such as Bunny Optimizer and Bunny Shield Advanced, your billing system will have to offer these products to them.
+
+Bunny provides a WHMCS module with installation instructions down below. However, if you have your own billing system, here are the integration details so you can build it into your system.
+
+<Tabs>
+    <Tab title="WHMCS">
+        <Steps>
+            <Step title="Download package">
+                Download the WHMCS module from the following URL. Use the same credentials used for the cPanel Plugin.
+
+                `https://cpanel-repo.bunny.net/whmcs/latest.zip`
+            </Step>
+            <Step title="Extract to folder">
+                Extract the zip file and copy its contents to the `modules/servers/bunnynet` folder in your WHMCS installation.
+            </Step>
+        </Steps>
+    </Tab>
+    <Tab title="Custom">
+        Use the [modifyacct WHM API](https://api.docs.cpanel.net/specifications/whm.openapi/account-management/accounts-modifyacct) to modify the cPanel account, setting the information of how many addons a customer has purchased.
+
+        | Field | Description |
+        |---|---|
+        | `BUNNYNET_PAID_OPTIMIZER` | Number of Optimizer addons |
+        | `BUNNYNET_PAID_SHIELD_ADVANCED` | Number of Shield Advanced addons |
+
+        Example:
+        ```bash
+        # whmapi1 modifyacct user=test7 BUNNYNET_PAID_OPTIMIZER=3
+        # whmapi1 modifyacct user=example3 BUNNYNET_PAID_SHIELD_ADVANCED=1
+        ```
+
+        Set a field to `0` if the users has not purchased that addon.
+    </Tab>
+</Tabs>
