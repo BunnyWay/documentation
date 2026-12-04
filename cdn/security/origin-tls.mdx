@@ -8,6 +8,10 @@ When your Pull Zone's Origin URL uses `https://`, bunny.net connects to your ori
 
 This page describes exactly what our edge servers offer during the TLS handshake, so you can confirm your origin is compatible and troubleshoot connection errors. For the HTTP headers sent with each request, see [Request headers sent to your origin](https://bunny.net/docs/cdn/request-headers-to-origin). For IPv4 and IPv6 support, see [Connectivity](https://bunny.net/docs/cdn/connectivity).
 
+<Note>
+  This page covers connections from bunny.net to your origin. To control how visitors connect to your Pull Zone, see [SSL](/cdn/security/ssl).
+</Note>
+
 ## TLS versions
 
 We negotiate the highest TLS version your origin supports.
@@ -22,9 +26,9 @@ We negotiate the highest TLS version your origin supports.
 
 To keep older servers reachable, we also connect to origins that don't support secure renegotiation ([RFC 5746](https://www.rfc-editor.org/rfc/rfc5746)), and accept SHA-1 signatures.
 
-> [!NOTE]
->
-> We recommend enabling TLS 1.3 on your origin. New connections are established faster, and traffic between bunny.net and your origin is protected with post-quantum key exchange.
+<Tip>
+  We recommend enabling TLS 1.3 on your origin. New connections are established faster, and traffic between bunny.net and your origin is protected with post-quantum key exchange.
+</Tip>
 
 ## Post-quantum key exchange
 
@@ -101,9 +105,9 @@ GCM and ChaCha20 suites, and CBC suites ending in `SHA256` or `SHA384`, require 
 | 24 | `TLS_RSA_WITH_AES_256_CBC_SHA` | `AES256-SHA` |
 | 25 | `TLS_RSA_WITH_3DES_EDE_CBC_SHA` | `DES-CBC3-SHA` |
 
-> [!NOTE]
->
-> The RSA key exchange and 3DES suites at the end of the list exist only so that very old origins remain reachable. Any modern origin negotiates an ECDHE suite instead.
+<Note>
+  The RSA key exchange and 3DES suites at the end of the list exist only so that very old origins remain reachable. Any modern origin negotiates an ECDHE suite instead.
+</Note>
 
 ## SNI
 
@@ -145,9 +149,9 @@ Each edge server keeps a pool of open connections to your origin, so most reques
 * **Session resumption**: New connections resume a previous TLS session when your origin supports it, skipping the certificate exchange.
 * **Timeouts**: By default, we wait 10 seconds to establish a connection, including the TLS handshake. Timeouts are configurable via Safehop.
 
-> [!NOTE]
->
-> With Origin Shield enabled, the TLS connection to your origin is made by the Origin Shield location rather than the edge location that received the request. Everything on this page applies to that connection in the same way.
+<Note>
+  With Origin Shield enabled, the TLS connection to your origin is made by the Origin Shield location rather than the edge location that received the request. Everything on this page applies to that connection in the same way.
+</Note>
 
 ## Troubleshooting
 
