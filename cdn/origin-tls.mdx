@@ -1,0 +1,192 @@
+---
+title: "Origin TLS"
+description: "Learn how bunny.net connects to your origin over TLS, including post-quantum key exchange, cipher suites, and certificate verification."
+---
+
+When your Pull Zone's Origin URL uses `https://`, bunny.net connects to your origin over TLS. We support TLS 1.3 with post-quantum key exchange, and keep compatibility with origins all the way back to TLS 1.0.
+
+This page describes exactly what our edge servers offer during the TLS handshake, so you can confirm your origin is compatible and troubleshoot connection errors. For the HTTP headers sent with each request, see [Request headers sent to your origin](https://bunny.net/docs/cdn/request-headers-to-origin). For IPv4 and IPv6 support, see [Connectivity](https://bunny.net/docs/cdn/connectivity).
+
+## TLS versions
+
+We negotiate the highest TLS version your origin supports.
+
+| Version | Supported | Notes |
+| - | - | - |
+| **TLS 1.3** | Yes | Preferred. Includes post-quantum key exchange. |
+| **TLS 1.2** | Yes | ECDHE, DHE and RSA key exchange. |
+| **TLS 1.1** | Yes | Legacy origins only. |
+| **TLS 1.0** | Yes | Legacy origins only. |
+| **SSL 3.0** | No | |
+
+To keep older servers reachable, we also connect to origins that don't support secure renegotiation ([RFC 5746](https://www.rfc-editor.org/rfc/rfc5746)), and accept SHA-1 signatures.
+
+> [!NOTE]
+>
+> We recommend enabling TLS 1.3 on your origin. New connections are established faster, and traffic between bunny.net and your origin is protected with post-quantum key exchange.
+
+## Post-quantum key exchange
+
+Over TLS 1.3, bunny.net supports **X25519MLKEM768**, a hybrid key exchange that combines X25519 with ML-KEM-768. It protects traffic between bunny.net and your origin against "harvest now, decrypt later" attacks by future quantum computers.
+
+To keep the first message of the handshake small, our initial ClientHello carries a key share for **X25519** only, and lists X25519MLKEM768 as a supported group. Origins that prefer post-quantum key exchange ask for it with a HelloRetryRequest:
+
+1. The edge server sends a ClientHello with an X25519 key share.
+2. If your origin prefers X25519MLKEM768, it replies with a HelloRetryRequest for that group.
+3. The edge server sends a second ClientHello with an X25519MLKEM768 key share, and the handshake completes with post-quantum key exchange.
+
+The HelloRetryRequest adds one round trip, but only when a new connection is opened. Origins that don't support X25519MLKEM768, or prefer X25519, accept the initial key share without the extra round trip.
+
+Your origin uses post-quantum key exchange automatically when its TLS library supports X25519MLKEM768 and prefers it, as OpenSSL 3.5 and newer do by default. You don't need to change anything on your Pull Zone.
+
+## Supported groups
+
+We offer the following key exchange groups, in order of preference:
+
+| Group | Type | TLS versions | Key share in initial ClientHello |
+| - | - | - | - |
+| **X25519** | Elliptic curve | 1.0 to 1.3 | Yes |
+| **secp256r1** (P-256) | Elliptic curve | 1.0 to 1.3 | No |
+| **X448** | Elliptic curve | 1.0 to 1.3 | No |
+| **secp521r1** (P-521) | Elliptic curve | 1.0 to 1.3 | No |
+| **secp384r1** (P-384) | Elliptic curve | 1.0 to 1.3 | No |
+| **X25519MLKEM768** | Hybrid post-quantum | 1.3 only | No, requested by HelloRetryRequest |
+
+Over TLS 1.3, an origin that doesn't support X25519 requests one of the other groups with a HelloRetryRequest in the same way.
+
+## Cipher suites
+
+We offer the cipher suites below in order of preference. Your origin makes the final choice, and if it's configured to prefer its own order (for example, `ssl_prefer_server_ciphers on` in NGINX), its order wins.
+
+### TLS 1.3
+
+| Order | Cipher suite |
+| - | - |
+| 1 | `TLS_AES_256_GCM_SHA384` |
+| 2 | `TLS_CHACHA20_POLY1305_SHA256` |
+| 3 | `TLS_AES_128_GCM_SHA256` |
+
+This is the same order OpenSSL uses by default on servers, so most origins select the same cipher suite whether they follow our preference or their own.
+
+### TLS 1.2 and earlier
+
+GCM and ChaCha20 suites, and CBC suites ending in `SHA256` or `SHA384`, require TLS 1.2. CBC suites ending in `SHA` also work over TLS 1.0 and 1.1.
+
+| Order | Cipher suite (IANA) | OpenSSL name |
+| - | - | - |
+| 1 | `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256` | `ECDHE-ECDSA-CHACHA20-POLY1305` |
+| 2 | `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256` | `ECDHE-RSA-CHACHA20-POLY1305` |
+| 3 | `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` | `ECDHE-RSA-AES128-GCM-SHA256` |
+| 4 | `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA` | `ECDHE-ECDSA-AES256-SHA` |
+| 5 | `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256` | `ECDHE-ECDSA-AES128-SHA256` |
+| 6 | `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA` | `ECDHE-ECDSA-AES128-SHA` |
+| 7 | `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384` | `ECDHE-ECDSA-AES256-SHA384` |
+| 8 | `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` | `ECDHE-ECDSA-AES128-GCM-SHA256` |
+| 9 | `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384` | `ECDHE-ECDSA-AES256-GCM-SHA384` |
+| 10 | `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384` | `ECDHE-RSA-AES256-GCM-SHA384` |
+| 11 | `TLS_DHE_RSA_WITH_AES_256_GCM_SHA384` | `DHE-RSA-AES256-GCM-SHA384` |
+| 12 | `TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256` | `DHE-RSA-CHACHA20-POLY1305` |
+| 13 | `TLS_DHE_RSA_WITH_AES_128_GCM_SHA256` | `DHE-RSA-AES128-GCM-SHA256` |
+| 14 | `TLS_DHE_RSA_WITH_AES_256_CBC_SHA256` | `DHE-RSA-AES256-SHA256` |
+| 15 | `TLS_DHE_RSA_WITH_AES_256_CBC_SHA` | `DHE-RSA-AES256-SHA` |
+| 16 | `TLS_DHE_RSA_WITH_AES_128_CBC_SHA256` | `DHE-RSA-AES128-SHA256` |
+| 17 | `TLS_DHE_RSA_WITH_AES_128_CBC_SHA` | `DHE-RSA-AES128-SHA` |
+| 18 | `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256` | `ECDHE-RSA-AES128-SHA256` |
+| 19 | `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA` | `ECDHE-RSA-AES256-SHA` |
+| 20 | `TLS_RSA_WITH_AES_128_GCM_SHA256` | `AES128-GCM-SHA256` |
+| 21 | `TLS_RSA_WITH_AES_256_GCM_SHA384` | `AES256-GCM-SHA384` |
+| 22 | `TLS_RSA_WITH_AES_128_CBC_SHA256` | `AES128-SHA256` |
+| 23 | `TLS_RSA_WITH_AES_128_CBC_SHA` | `AES128-SHA` |
+| 24 | `TLS_RSA_WITH_AES_256_CBC_SHA` | `AES256-SHA` |
+| 25 | `TLS_RSA_WITH_3DES_EDE_CBC_SHA` | `DES-CBC3-SHA` |
+
+> [!NOTE]
+>
+> The RSA key exchange and 3DES suites at the end of the list exist only so that very old origins remain reachable. Any modern origin negotiates an ECDHE suite instead.
+
+## SNI
+
+The SNI name we send in the TLS handshake is always the same as the `Host` header of the request, so your origin selects its certificate and virtual host from the same name it uses to route the request.
+
+| Pull Zone configuration | SNI and `Host` header |
+| - | - |
+| **Forward Host Header** enabled | The hostname the visitor requested |
+| Custom **Origin Host Header** set | The origin host header you configured |
+| Origin URL is a hostname | The hostname of your Origin URL |
+| Origin URL is an IP address | The hostname the visitor requested |
+
+The first matching row applies. See [Request headers sent to your origin](https://bunny.net/docs/cdn/request-headers-to-origin) for more on the `Host` header.
+
+If your origin responds with `421 Misdirected Request`, we retry the request with the SNI name set explicitly, and keep doing so for that hostname.
+
+## Certificate verification
+
+The **Verify Origin SSL** setting controls whether we validate your origin's certificate. Traffic to your origin is encrypted either way. Verification additionally confirms that the edge server is talking to your genuine origin.
+
+| Setting | Trusted CA chain | Hostname match | Validity dates |
+| - | - | - | - |
+| **Disabled** (default) | Not checked | Not checked | Not checked |
+| **Enabled** | Required | Required | Required |
+
+With verification enabled:
+
+* **Trusted chain**: The certificate must chain to a publicly trusted certificate authority. Self-signed certificates and private CAs only work with verification disabled.
+* **Hostname**: The certificate must be valid for the [SNI name](#sni).
+* **Intermediate certificates**: If your origin doesn't send its intermediates, we try to download them from the issuer URL in the certificate. This can add up to 3 seconds to a new connection, so serve the full chain.
+* **Revocation**: Revocation status is not checked.
+
+## Connection reuse
+
+Each edge server keeps a pool of open connections to your origin, so most requests don't need a new TLS handshake at all.
+
+* **Idle connections**: Kept open for up to 200 seconds and reused for later requests.
+* **HTTP/2**: Offered over ALPN, with a fallback to HTTP/1.1 if your origin doesn't support it. HTTP/1.1 is always used for WebSockets and for large files such as video and archives.
+* **Session resumption**: New connections resume a previous TLS session when your origin supports it, skipping the certificate exchange.
+* **Timeouts**: By default, we wait 10 seconds to establish a connection, including the TLS handshake. Timeouts are configurable via Safehop.
+
+> [!NOTE]
+>
+> With Origin Shield enabled, the TLS connection to your origin is made by the Origin Shield location rather than the edge location that received the request. Everything on this page applies to that connection in the same way.
+
+## Troubleshooting
+
+### Testing your origin
+
+With OpenSSL 3.5 or newer, the following command makes the same TLS 1.3 offer as our edge servers. Replace `origin.example.com` with your origin's address, and `www.example.com` with the [SNI name](#sni) your Pull Zone uses:
+
+```bash
+openssl s_client -connect origin.example.com:443 \
+  -servername www.example.com \
+  -groups '*X25519:secp256r1:X448:secp521r1:secp384r1:X25519MLKEM768' \
+  -ciphersuites 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256' \
+  -verify_return_error </dev/null
+```
+
+A successful handshake prints the negotiated protocol, cipher suite, and key exchange group. If the group is X25519MLKEM768, your origin connection uses post-quantum key exchange. Remove `-verify_return_error` if **Verify Origin SSL** is disabled on your Pull Zone.
+
+### TLS handshake fails
+
+Common causes:
+
+* **Firewall blocking edge servers**: Whitelist the [edge server IP list](https://api.bunny.net/system/edgeserverlist) ([IPv6](https://api.bunny.net/system/edgeserverlist/ipv6)) on your origin.
+* **No shared cipher suite**: Your origin only allows cipher suites we don't offer. Enable at least one suite from the [lists above](#cipher-suites).
+* **Invalid certificate with Verify Origin SSL enabled**: The certificate is expired, issued for a different hostname, or missing its intermediates. Serve a valid certificate with its full chain for the [SNI name](#sni).
+* **Wrong certificate or site served**: Your origin doesn't recognize the SNI name. Add the hostname to your origin's virtual host, or set a custom **Origin Host Header**.
+* **NGINX HelloRetryRequest bug**: See below.
+
+Use the [bunny.net diagnostic tools](https://tools.bunny.net/) to test your origin from over 120 locations. If you're still stuck, contact [support@bunny.net](mailto:support@bunny.net).
+
+### NGINX 1.29.1 and earlier
+
+NGINX versions before 1.29.2 can fail TLS 1.3 handshakes that involve a HelloRetryRequest, with an `illegal parameter` alert. This happens when:
+
+* `ssl_prefer_server_ciphers` is set differently in the default server and in the virtual host that matches the SNI name, and
+* the default server uses a custom TLS 1.3 cipher suite order (`ssl_conf_command Ciphersuites`).
+
+NGINX then selects a different cipher suite for the second ClientHello and aborts the handshake. Origins running OpenSSL 3.5 or newer request [post-quantum key exchange](#post-quantum-key-exchange) with a HelloRetryRequest, so this bug can appear once post-quantum key exchange is available.
+
+To fix it, do one of the following:
+
+1. Upgrade NGINX to 1.29.2 or newer
+2. Set `ssl_prefer_server_ciphers` to the same value in the default server and every virtual host
+3. Remove the custom TLS 1.3 cipher suite order so that OpenSSL's default order is used
