@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-04" tags={["CDN","(New)"]}>
+  ## Post-quantum key exchange for origin connections
+
+  bunny.net now supports X25519MLKEM768, a hybrid post-quantum key exchange, when it connects to your origin over TLS 1.3. It protects traffic between bunny.net and your origin against "harvest now, decrypt later" attacks by future quantum computers. Your origin uses it automatically when its TLS library supports and prefers X25519MLKEM768, as OpenSSL 3.5 and newer do by default, so you don't need to change anything on your Pull Zone.
+
+  If your origin runs NGINX 1.29.1 or earlier, TLS 1.3 handshakes that request post-quantum key exchange can fail in some configurations. Upgrade NGINX to 1.29.2 or newer to fix it. [Learn more](/cdn/security/origin-tls)
+</Update>
+
 <Update label="2026-12-03">
   ## Scoped API keys
 
