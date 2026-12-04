@@ -83,7 +83,7 @@ Your application now has scalable persistent volumes attached to each container.
 The **Volumes** tab of your application shows every volume, where it is mounted, and the state of its instances. Use it to add volumes, change mounts, extend volumes, and delete volumes you no longer need.
 
 <Frame>
-  ![Volumes tab with two volumes, one attached to three containers and one detached](/images/magic-containers/persistent-volumes-overview.png)
+  ![Volumes tab with two volumes, one attached to three containers and one detached](/images/magic-containers/persistent-volumes-list.png)
 </Frame>
 
 The summary at the top shows the total number of pods, volumes, containers, and the storage reserved by all volume instances. Each row in the table describes one volume:
@@ -121,7 +121,7 @@ Mount changes are saved immediately, but running pods only pick them up when the
 Select a volume to list its instances. Each pod has its own instance, so a volume has one instance per pod in every region your application runs in. For each instance, you can see its ID, status, region, and how much of its size is used.
 
 <Frame>
-  ![Expanded volume with its instances, regions, and usage](/images/magic-containers/persistent-volumes-instances.png)
+  ![Expanded volume with its instances, regions, and usage](/images/magic-containers/persistent-volumes-list-instances.png)
 </Frame>
 
 Instances that are no longer used by any pod, for example after a [scale down](#scaling-behavior), show as **Detached**. Delete a single detached instance from its **...** menu to free its storage.
@@ -135,7 +135,7 @@ A volume belongs to the pod, so every container in the pod can mount it, each at
     Select **...** next to the volume, then select **Manage mounts**.
 
     <Frame>
-      ![Volume actions menu with Manage mounts highlighted](/images/magic-containers/persistent-volumes-actions-menu.png)
+      ![Volume actions menu with Manage mounts highlighted](/images/magic-containers/persistent-volumes-list-actions.png)
     </Frame>
   </Step>
   <Step title="Choose the containers and paths">
