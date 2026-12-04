@@ -208,6 +208,7 @@
                     "group": "Security",
                     "pages": [
                       "cdn/security/ssl",
+                      "cdn/security/origin-tls",
                       "cdn/security/hotlink-protection",
                       "cdn/security/geographic-blocking",
                       {
