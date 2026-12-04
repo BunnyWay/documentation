@@ -6,10 +6,10 @@ description: "Learn how bunny.net connects to your origin over TLS, including po
 
 When your Pull Zone's Origin URL uses `https://`, bunny.net connects to your origin over TLS. We support TLS 1.3 with post-quantum key exchange, and keep compatibility with origins all the way back to TLS 1.0.
 
-This page describes exactly what our edge servers offer during the TLS handshake, so you can confirm your origin is compatible and troubleshoot connection errors. For the HTTP headers sent with each request, see [Request headers sent to your origin](https://bunny.net/docs/cdn/request-headers-to-origin). For IPv4 and IPv6 support, see [Connectivity](https://bunny.net/docs/cdn/connectivity).
+This page describes exactly what our edge servers offer during the TLS handshake, so you can confirm your origin is compatible and troubleshoot connection errors. For the HTTP headers sent with each request, see [Request headers sent to your origin](/cdn/request-headers-to-origin). For IPv4 and IPv6 support, see [Connectivity](/cdn/connectivity).
 
 <Note>
-  This page covers connections from bunny.net to your origin. To control how visitors connect to your Pull Zone, see [SSL](https://bunny.net/docs/cdn/security/ssl).
+  This page covers connections from bunny.net to your origin. To control how visitors connect to your Pull Zone, see [SSL](/cdn/security/ssl).
 </Note>
 
 ## TLS versions
@@ -120,7 +120,7 @@ The SNI name we send in the TLS handshake is always the same as the `Host` heade
 | Origin URL is a hostname | The hostname of your Origin URL |
 | Origin URL is an IP address | The hostname the visitor requested |
 
-The first matching row applies. See [Request headers sent to your origin](https://bunny.net/docs/cdn/request-headers-to-origin) for more on the `Host` header.
+The first matching row applies. See [Request headers sent to your origin](/cdn/request-headers-to-origin) for more on the `Host` header.
 
 If your origin responds with `421 Misdirected Request`, we retry the request with the SNI name set explicitly, and keep doing so for that hostname.
 
