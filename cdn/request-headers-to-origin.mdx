@@ -12,7 +12,7 @@ When bunny.net fetches content from your origin, it forwards the visitor's reque
 
 | Header | Example | Description |
 |---|---|---|
-| `Host` | `origin.example.com` | The origin host header configured on your pull zone: the visitor's hostname when **Forward Host Header** is enabled, otherwise your custom origin host header, otherwise the hostname of your origin URL. HTTPS origins also receive it as the [TLS SNI name](https://bunny.net/docs/cdn/security/origin-tls#sni). |
+| `Host` | `origin.example.com` | The origin host header configured on your pull zone: the visitor's hostname when **Forward Host Header** is enabled, otherwise your custom origin host header, otherwise the hostname of your origin URL. HTTPS origins also receive it as the [TLS SNI name](/cdn/security/origin-tls#sni). |
 | `X-Real-IP` | `203.0.113.42` | The visitor's IP address (IPv4 or IPv6). |
 | `X-Forwarded-For` | `203.0.113.42` | The visitor's IP address. bunny.net always sends a single address and discards any `X-Forwarded-For` sent by the visitor. |
 | `X-Forwarded-Proto` | `https` | The protocol the visitor used to connect to bunny.net: `http` or `https`. |
