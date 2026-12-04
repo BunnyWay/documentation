@@ -1,0 +1,139 @@
+---
+title: "Request"
+description: "Reference for the Request an Edge Script receives: the URL, headers, body, abort signal, and the bunny object that describes the client."
+---
+
+bunny.net hands every incoming request to your script as a standard
+[`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request), with two
+additions: a `bunny` object that describes the client, and
+`upgradeWebSocket()`.
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  const url = new URL(request.url);
+  const country = request.bunny?.country ?? "unknown";
+
+  return Response.json({
+    method: request.method,
+    path: url.pathname,
+    country,
+  });
+});
+```
+
+## What a request contains
+
+| Member                       | Description                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `request.url`                | The full URL of the request. See [URL](#url).                                                                  |
+| `request.method`             | The HTTP method the client used.                                                                               |
+| `request.headers`            | The headers the client sent, plus the headers the CDN adds. See [Headers](#headers).                           |
+| `request.body`               | The request body as a stream. Read it with `request.text()`, `request.json()`, and the other standard methods. |
+| `request.signal`             | An `AbortSignal` for the incoming request. See [Cancellation](#cancellation).                                  |
+| `request.bunny`              | Details about the client and the location that received the request. See [`request.bunny`](#request-bunny).    |
+| `request.upgradeWebSocket()` | Upgrades the request to a WebSocket connection. See [WebSockets](/scripting/websockets).                       |
+
+A [standalone script](/scripting/standalone/overview) receives the request as
+the argument of its handler. A
+[middleware script](/scripting/middleware/overview) receives it as
+`ctx.request` in each hook.
+
+## URL
+
+In a standalone script, `request.url` holds the hostname the client requested,
+with the path and the query string of the request.
+
+In a middleware script, `ctx.request.url` points to the origin of your Pull
+Zone, because that is where the request goes when your hook returns it.
+
+## Headers
+
+`request.headers` holds the headers the client sent and the headers the CDN
+adds on the way in, such as `CDN-RequestId` and `X-Forwarded-For`.
+
+For the client's country, region, IP address, and device type, read
+[`request.bunny`](#request-bunny) instead of the matching header. The object
+gives you typed values, and `null` when a value is not known.
+
+## Cancellation
+
+`request.signal` aborts when the client goes away before your script answers.
+Pass it to the work you start for the request, so that work stops too:
+
+```ts
+const upstream = await fetch("https://api.example.com/report", {
+  signal: request.signal,
+});
+```
+
+## `request.bunny`
+
+`request.bunny` describes the client that made the request, except for `pop`,
+which names the location that received it. Use it to route by country,
+localize content, or filter traffic.
+
+| Property     | Type              | Example         | Description                                                                                                                              |
+| ------------ | ----------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `country`    | `string \| null`  | `"FR"`          | Country of the client, as an [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code.                                |
+| `regionCode` | `string \| null`  | `"BRE"`         | Region of the client inside the country, as the subdivision part of an [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) code.       |
+| `clientIp`   | `string \| null`  | `"2001:db8::1"` | IP address of the client.                                                                                                                |
+| `ja4`        | `string \| null`  | `"t13d4907h2_"` | JA4 TLS fingerprint of the client. The example is shortened.                                                                             |
+| `isMobile`   | `boolean \| null` | `false`         | Whether the client is a mobile device.                                                                                                   |
+| `pop`        | `string \| null`  | `"MN"`          | [PoP code](/scripting/regions) of the location that received the request.                                                                |
+
+`regionCode` has no country prefix: a client in Brittany, France (`FR-BRE` in
+ISO 3166-2) has `country` set to `"FR"` and `regionCode` set to `"BRE"`.
+
+A property is `null` when its value is not known for the request, so check for
+`null` before you use one. The object is read-only.
+
+To read where the script itself runs, import
+[`bunny.net:functions`](/scripting/functions).
+
+### In a middleware script
+
+`ctx.request.bunny` is set in the `onClientRequest` and `onOriginRequest`
+hooks:
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+
+BunnySDK.net.http
+  .servePullZone({ url: "https://your-origin.com" })
+  .onOriginRequest((ctx) => {
+    if (ctx.request.bunny?.isMobile) {
+      ctx.request.headers.set("X-Device", "mobile");
+    }
+    return Promise.resolve(ctx.request);
+  });
+```
+
+In `onClientResponse` and `onOriginResponse`, `ctx.request` has the object as
+long as your request hooks returned the incoming request or a copy of it.
+
+### Copies of the request
+
+A copy of the incoming request keeps the same object. This covers
+`request.clone()`, `new Request(request, init)`, and
+`new Request(url, request)`.
+
+Any other `Request` your script builds has no `bunny` property:
+
+```ts
+new Request(request, { headers: { "X-Trace": "1" } }).bunny; // same object
+new Request("https://example.com").bunny; // undefined
+```
+
+### Local development
+
+`request.bunny` is `undefined` when you run a script locally with Deno or
+Node. Read it with optional chaining, as the examples on this page do, so the
+same code runs in both places.
+
+## Related resources
+
+- [Runtime](/scripting/runtime) - The globals and modules a script can use
+- [Route by country](/scripting/standalone/examples/geo-routing) - Send clients from selected countries to a second origin
+- [Regions and PoPs](/scripting/regions) - The PoP codes that `pop` returns

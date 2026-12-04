@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-03">
+  ## Scoped API keys
+
+  You can now create API keys that only reach the products, actions, resources, and IP addresses you choose, and that expire on a date you set. Create them in the dashboard under **Account > Scoped API keys**, and send them in the same `AccessKey` header as your account API key.
+
+  Give each script, CI job, or integration its own key, so a leaked key can't reach the rest of your account. [Learn more](/account/scoped-api-keys)
+</Update>
+
 <Update label="2026-12-01" tags={["Database","(New)"]}>
   ## Manage Bunny Database over the API (Public Preview)
 
@@ -39,6 +47,12 @@ rss: true
   - **Apache Roller (CVE-2026-129448):** Blocks the XML-RPC request pattern used in active exploitation of the Roller services endpoint.
 
   These rules reduce exposure to specific attack paths but are not a complete fix. Update the affected runtime or application to a patched release when available. Security updates are always the permanent fix.
+</Update>
+
+<Update label="2026-11-12" tags={["Storage","(Improvement)"]}>
+  ## Reuse storage zone names after deletion
+
+  You can now reuse the name of a deleted storage zone. Previously, the name stayed unavailable after the zone was deleted, so you had to pick a new one. The name becomes available once the deletion completes, which can take a couple of days.
 </Update>
 
 <Update label="2026-11-12" tags={["Stream","(New)"]}>

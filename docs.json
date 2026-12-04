@@ -21,6 +21,12 @@
   "metadata": {
     "timestamp": true
   },
+    "integrations": {
+    "mixpanel": {
+      "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
+      "region": "eu"
+    }
+  },
   "navbar": {
     "primary": {
       "type": "button",
@@ -85,6 +91,7 @@
                       "account/appearance",
                       "account/notification-settings",
                       "account/api-keys",
+                      "account/scoped-api-keys",
                       "account/integrations",
                       "account/data-processing-agreement",
                       "account/close-account",
@@ -526,6 +533,9 @@
                 "group": "APIs",
                 "pages": [
                   "scripting/runtime",
+                  "scripting/origin-override",
+                  "scripting/request",
+                  "scripting/functions",
                   {
                     "group": "Cache API",
                     "pages": [
@@ -1180,14 +1190,16 @@
                 "group": "cPanel",
                 "pages": [
                   "integrations/cpanel/index",
-                  "integrations/cpanel/quickstart"
+                  "integrations/cpanel/quickstart",
+                  "integrations/cpanel/changelog"
                 ]
               },
               {
                 "group": "Guides",
                 "pages": [
                   "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers"
+                  "integrations/cpanel/custom-nameservers",
+                  "integrations/cpanel/whmcs-product-addon"
                 ]
               }
             ]
@@ -1259,6 +1271,7 @@
                   "api-reference/index",
                   "api-reference/quickstart",
                   "api-reference/authentication",
+                  "api-reference/scoped-api-keys",
                   "openapi"
                 ]
               },
