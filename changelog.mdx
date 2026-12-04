@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-04" tags={["Magic Containers","(Improvement)"]}>
+  ## Manage persistent volume mounts across containers
+
+  You can now change which containers mount a persistent volume from the **Manage mounts** dialog in the **Volumes** tab. Mount a volume in several containers of the same pod, each at its own path, or unmount and move mounts. All changes are saved together, so your pods restart only once.
+
+  New statuses such as **Attaching**, **Partially attached**, and **Detaching** show when a volume is waiting for pods to restart with the new mounts. [Learn more](/magic-containers/persistent-volumes#manage-mounts)
+</Update>
+
 <Update label="2026-12-01" tags={["Database","(New)"]}>
   ## Manage Bunny Database over the API (Public Preview)
 
