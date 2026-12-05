@@ -44,20 +44,22 @@ The HelloRetryRequest adds one round trip, but only when a new connection is ope
 
 Your origin uses post-quantum key exchange automatically when its TLS library supports X25519MLKEM768 and prefers it, as OpenSSL 3.5 and newer do by default. You don't need to change anything on your Pull Zone.
 
-## Supported groups
+### Supported groups
 
 We offer the following key exchange groups, in order of preference:
 
-| Group | Type | TLS versions | Key share in initial ClientHello |
+| Group | Type | TLS versions | Over TLS 1.3 |
 | - | - | - | - |
-| **X25519** | Elliptic curve | 1.0 to 1.3 | Yes |
-| **secp256r1** (P-256) | Elliptic curve | 1.0 to 1.3 | No |
-| **X448** | Elliptic curve | 1.0 to 1.3 | No |
-| **secp521r1** (P-521) | Elliptic curve | 1.0 to 1.3 | No |
-| **secp384r1** (P-384) | Elliptic curve | 1.0 to 1.3 | No |
-| **X25519MLKEM768** | Hybrid post-quantum | 1.3 only | No, requested by HelloRetryRequest |
+| **X25519** | Elliptic curve | 1.0 to 1.3 | Key share sent in the initial ClientHello |
+| **secp256r1** (P-256) | Elliptic curve | 1.0 to 1.3 | Needs a HelloRetryRequest |
+| **X448** | Elliptic curve | 1.0 to 1.3 | Needs a HelloRetryRequest |
+| **secp521r1** (P-521) | Elliptic curve | 1.0 to 1.3 | Needs a HelloRetryRequest |
+| **secp384r1** (P-384) | Elliptic curve | 1.0 to 1.3 | Needs a HelloRetryRequest |
+| **X25519MLKEM768** | Hybrid post-quantum | 1.3 only | Needs a HelloRetryRequest |
 
-Over TLS 1.3, an origin that doesn't support X25519 requests one of the other groups with a HelloRetryRequest in the same way.
+Our initial ClientHello carries a key share for X25519 only, so over TLS 1.3 any other group costs one HelloRetryRequest on a new connection. TLS 1.2 and earlier don't use key shares: your origin picks a group from our list, and the handshake continues without an extra round trip.
+
+In practice, origins only request one of the other elliptic curves when they can't use X25519, which is rare. Origins that support X25519MLKEM768 request it even when they also support X25519, so this HelloRetryRequest is expected on new connections to most modern origins.
 
 ## Cipher suites
 
