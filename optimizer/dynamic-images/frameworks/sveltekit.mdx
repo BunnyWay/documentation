@@ -1,0 +1,96 @@
+---
+title: "Use Bunny Optimizer with SvelteKit"
+sidebarTitle: "SvelteKit"
+description: "Serve SvelteKit images through Bunny Optimizer with an image component that builds a responsive srcset."
+---
+
+import Prerequisites from "/snippets/optimizer/framework-prerequisites.mdx";
+
+Add a small image component to SvelteKit, and Bunny Optimizer resizes and crops every image at the edge. The component builds a `srcset` of [Dynamic Images](/optimizer/dynamic-images/overview) URLs, one for each width.
+
+## Prerequisites
+
+<Prerequisites />
+
+The component uses Svelte 5 runes.
+
+## Quickstart
+
+<Steps>
+  <Step title="Add the component">
+    Create `src/lib/BunnyImage.svelte`. If your Pull Zone only serves assets and images, set `CDN_URL` to its URL. Leave it empty when the Pull Zone serves your whole site, and the component keeps image paths relative.
+
+    ```svelte src/lib/BunnyImage.svelte
+    <script lang="ts">
+      import type { HTMLImgAttributes } from "svelte/elements";
+
+      type Props = Omit<HTMLImgAttributes, "src" | "srcset" | "width" | "height"> & {
+        src: string;
+        alt: string;
+        width: number;
+        height: number;
+        quality?: number;
+      };
+
+      let { src, width, height, quality = 75, sizes = "100vw", ...rest }: Props = $props();
+
+      const CDN_URL = "";
+      const widths = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+
+      function bunnyUrl(w: number) {
+        // Optimizer can't reach your machine, so dev serves the original image.
+        if (import.meta.env.DEV) return src;
+
+        // Optimizer only resizes files on your own Pull Zone: paths on this site, or URLs on the CDN.
+        const origin = new URL(CDN_URL || "http://localhost").origin;
+        const url = new URL(src, origin);
+        if (url.origin !== origin || url.pathname.toLowerCase().endsWith(".svg")) return src;
+
+        // Optimizer crops each width to the aspect ratio of width and height.
+        const params = { width: w, aspect_ratio: `${width}:${height}`, quality };
+        // Params already on src win.
+        const added = Object.entries(params).filter(([name]) => !url.searchParams.has(name));
+        // Written by hand, since URLSearchParams would encode the colon in 16:9.
+        url.search = [url.search.slice(1), ...added.map(([name, value]) => `${name}=${value}`)].filter(Boolean).join("&");
+
+        return CDN_URL ? url.href : url.pathname + url.search;
+      }
+    </script>
+
+    <img
+      {...rest}
+      src={bunnyUrl(width)}
+      srcset={widths.map((w) => `${bunnyUrl(w)} ${w}w`).join(", ")}
+      {sizes}
+      {width}
+      {height}
+    />
+    ```
+
+  </Step>
+
+  <Step title="Use the component">
+    Import the component and give each image a `width` and a `height`. Optimizer crops every `srcset` width to that shape, and `sizes` tells the browser which width to download.
+
+    ```svelte src/routes/+page.svelte
+    <script lang="ts">
+      import BunnyImage from "../lib/BunnyImage.svelte";
+    </script>
+
+    <BunnyImage src="/images/landscape.jpg" alt="A landscape" width={1568} height={822} />
+    <BunnyImage src="/images/landscape.jpg" alt="A square crop" width={400} height={400} sizes="400px" />
+    ```
+
+  </Step>
+
+  <Step title="Check it works">
+    Build and deploy your site. Every `srcset` URL carries `?width=`, `?aspect_ratio=`, and `?quality=`, and in development the component serves the original images because Optimizer can't reach your machine.
+
+    To confirm Optimizer converts the image, request one with WebP in the `Accept` header and look for `image/webp`:
+
+    ```bash
+    curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
+    ```
+
+  </Step>
+</Steps>

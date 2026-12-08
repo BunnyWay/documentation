@@ -948,7 +948,17 @@
                       "optimizer/dynamic-images/reflections-and-rotations",
                       "optimizer/dynamic-images/blur-and-sharpen",
                       "optimizer/dynamic-images/quality",
-                      "optimizer/dynamic-images/formats"
+                      "optimizer/dynamic-images/formats",
+                      {
+                        "group": "Frameworks",
+                        "pages": [
+                          "optimizer/dynamic-images/frameworks/nextjs",
+                          "optimizer/dynamic-images/frameworks/astro",
+                          "optimizer/dynamic-images/frameworks/nuxt",
+                          "optimizer/dynamic-images/frameworks/sveltekit",
+                          "optimizer/dynamic-images/frameworks/angular"
+                        ]
+                      }
                     ]
                   },
                   "optimizer/image-classes",
