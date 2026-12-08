@@ -4,6 +4,26 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-08" tags={["Edge Scripting","(New)"]}>
+  ## Read client details from `request.bunny` in Edge Scripts
+
+  Every request an Edge Script receives now carries a read-only `bunny` object with the client's country, region code, IP address, JA4 TLS fingerprint, and mobile flag, plus the PoP that received the request. Use it to route by country, localize content, or filter traffic without parsing CDN headers. [Learn more](/scripting/request#request-bunny)
+</Update>
+
+<Update label="2026-12-08" tags={["Edge Scripting","(New)"]}>
+  ## Read the server and location of an Edge Script
+
+  An Edge Script can now import `server` and `placement` from the `bunny.net:functions` module to read the ID and region of the server that runs it, and the country, latitude, and longitude of that server. Use them to tag logs and metrics by location, or to pick the nearest backend. [Learn more](/scripting/functions)
+</Update>
+
+<Update label="2026-12-08" tags={["Edge Scripting","(New)"]}>
+  ## Origin override for `fetch()` in Edge Scripts
+
+  A `fetch()` from an Edge Script to your Pull Zone's origin hostname now goes to the origin server the CDN selected for the request, so the script and the CDN reach the same server. Turn it off for one `fetch` call, for one `Request`, or for the whole script with `Bunny.v1.setOriginOverride(false)`.
+
+  Callbacks scheduled with `setTimeout`, `setInterval`, `setImmediate`, and `queueMicrotask` now also keep the `AsyncLocalStorage` context of the request that scheduled them. [Learn more](/scripting/origin-override)
+</Update>
+
 <Update label="2026-12-03">
   ## Scoped API keys
 
