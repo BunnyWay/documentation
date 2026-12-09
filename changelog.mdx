@@ -4,6 +4,16 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-09" tags={["Shield","(Improvement)"]}>
+  ## Bunny Shield rule for iis2bleed (CVE-2026-145705)
+
+  Bunny Shield has added a managed WAF rule to help protect against iis2bleed (CVE-2026-145705), an information disclosure vulnerability in Windows HTTP.sys that can expose sensitive configuration data on IIS servers.
+
+  In blocking mode, the rule blocks matching requests before they reach the origin. In log-only mode, it records matches and lets requests through. You can also set the rule to log-only or disable it for your Shield Zone.
+
+  Apply Microsoft’s December 2026 Windows security update to fix the underlying vulnerability on affected servers.
+</Update>
+
 <Update label="2026-12-08" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield rule for NemesIIS (CVE-2026-142748)
 
