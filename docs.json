@@ -151,7 +151,8 @@
                   "cdn/changelog",
                   "cdn/limits",
                   "cdn/connectivity",
-                  "cdn/ip-family-policy"
+                  "cdn/ip-family-policy",
+                  "cdn/ip-addresses"
                 ]
               },
               {
