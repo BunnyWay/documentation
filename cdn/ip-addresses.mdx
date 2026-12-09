@@ -65,28 +65,3 @@ curl https://api.bunny.net/system/edgeserverlist/plain/DE
 ```
 
 The PoP code is case-insensitive. An unknown code returns an empty response.
-
-## Keep your allowlist up to date
-
-<Warning>
-  Edge server IPs change as the network grows, without a separate
-  announcement. An allowlist that is never refreshed
-  will start blocking new edge servers, which shows up as `502` and `504`
-  errors for some visitors and locations.
-</Warning>
-
-- Refresh the list at least once a day, for example with a cron job that rewrites your firewall rules.
-- Replace the whole allowlist on each refresh instead of only adding new addresses, so retired servers are removed.
-- Allow the IPv6 list too if your origin accepts IPv6 connections. See [Origin Connectivity](/cdn/connectivity#origin-connectivity) for when edge servers connect over IPv6.
-
-## Other ways to identify CDN requests
-
-An IP allowlist isn't the only option. You can combine it with, or replace it by, one of these:
-
-- **Request headers:** Every origin request carries `Via: BunnyCDN` and the `CDN-PullZoneId` of your pull zone. See [Request headers sent to your origin](/cdn/request-headers-to-origin).
-- **Secret header:** Add a request header with a secret value using the **Set Request Header** action in [Edge Rules](/cdn/edge-rules/index), and have your origin reject requests without it. Unlike the other headers, it can't be guessed.
-- **Hidden origin hostname:** Use a unique, hard-to-guess hostname as your origin URL, so only bunny.net knows where to connect.
-
-## Other bunny.net services
-
-Magic Containers apps connect from their own node addresses. See [Magic Containers IP addresses](/magic-containers/ip-addresses).
