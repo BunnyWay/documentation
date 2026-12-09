@@ -86,3 +86,4 @@ bunny.net forwards the visitor's other request headers unchanged, including `Use
 
 - bunny.net does not send `X-Forwarded-Host`, `X-Forwarded-Port`, `Forwarded` or `True-Client-IP`. Use `CDN-Host` and `X-Real-IP` instead.
 - Treat the `CDN-*` headers that describe the visitor (country, state, JA4 fingerprint, bot) as informational, and don't rely on them alone for access control.
+- To allow only bunny.net to reach your origin, allowlist the [edge server IP addresses](/cdn/ip-addresses).

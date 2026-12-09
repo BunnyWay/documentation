@@ -33,13 +33,6 @@ When Bunny CDN fetches content from your origin, it includes identifying headers
 
 **Custom hostname:** Use a unique, hard-to-guess hostname as your Origin URL that only Bunny servers access.
 
-**Edge Server IP list:** Whitelist CDN IPs programmatically:
-
-- IPv4: `https://bunnycdn.com/api/system/edgeserverlist`
-- IPv6: `https://bunnycdn.com/api/system/edgeserverlist/IPv6`
-
-<Warning>
-  CDN IPs can change. Automate IP list updates to prevent connectivity issues.
-</Warning>
+**Edge Server IP list:** Allowlist the [CDN edge server IP addresses](/cdn/ip-addresses) and refresh them automatically, because they change as the network grows.
 
 **Custom header via Edge Rules:** Add a secret header in Edge Rules that your origin validates for authentication.

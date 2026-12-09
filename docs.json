@@ -76,7 +76,8 @@
                 "group": "Platform",
                 "pages": [
                   "product-release-stages",
-                  "domains"
+                  "domains",
+                  "ip-addresses"
                 ]
               },
               {
@@ -151,7 +152,8 @@
                   "cdn/changelog",
                   "cdn/limits",
                   "cdn/connectivity",
-                  "cdn/ip-family-policy"
+                  "cdn/ip-family-policy",
+                  "cdn/ip-addresses"
                 ]
               },
               {
@@ -1403,6 +1405,16 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/cdn/edge-server-ip-list",
+      "destination": "/cdn/ip-addresses",
+      "permanent": true
+    },
+    {
+      "source": "/edge-server-ip-list",
+      "destination": "/cdn/ip-addresses",
+      "permanent": true
+    },
     {
       "source": "/stream/livestream",
       "destination": "/stream/live",

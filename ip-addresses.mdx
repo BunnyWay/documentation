@@ -1,0 +1,19 @@
+---
+title: bunny.net IP Addresses
+sidebarTitle: IP Addresses
+description: Find the IP addresses bunny.net services connect from, so you can allowlist them in your firewall, WAF, or ACLs.
+keywords: ["ip addresses", "ip ranges", "ip list", "whitelist", "allowlist", "firewall", "acl", "edge server list", "node list"]
+---
+
+Each bunny.net service publishes the IP addresses it connects from through a public API endpoint. Use them to allowlist bunny.net traffic in your firewall, WAF, or ACLs.
+
+The lists change as we add capacity. Fetch them on a schedule instead of copying them once.
+
+<CardGroup cols={2}>
+  <Card title="CDN edge servers" icon="zap" href="/cdn/ip-addresses">
+    IPv4 and IPv6 addresses that Bunny CDN edge servers use to fetch from your origin.
+  </Card>
+  <Card title="Magic Containers nodes" icon="box" href="/magic-containers/ip-addresses">
+    Addresses of the nodes your Magic Containers apps connect from.
+  </Card>
+</CardGroup>

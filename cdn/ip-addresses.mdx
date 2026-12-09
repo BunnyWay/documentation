@@ -1,0 +1,92 @@
+---
+title: CDN Edge Server IP Addresses
+sidebarTitle: IP Addresses
+description: Get the IPv4 and IPv6 addresses of Bunny CDN edge servers to allowlist CDN traffic in your origin firewall, WAF, or ACLs.
+keywords: ["ip addresses", "ip ranges", "ip list", "edge server list", "edgeserverlist", "whitelist", "allowlist", "firewall", "acl", "origin", "ipv4", "ipv6"]
+---
+
+Bunny CDN edge servers connect to your origin from the IP addresses returned by the endpoints below. If your origin sits behind a firewall, a WAF, or an ACL, allow these addresses so the CDN can fetch your content.
+
+The lists change as we add servers and locations. Fetch them from the API on a schedule rather than copying them once.
+
+## Get the IP lists
+
+Each list is available as JSON or as plain text with one address per line. The endpoints are public and don't need an API key. Besides edge servers, the lists include the servers of features that also fetch from your origin, such as [Perma-Cache](/cdn/perma-cache).
+
+| List | JSON | Plain text |
+| ---- | ---- | ---------- |
+| IPv4 | `https://api.bunny.net/system/edgeserverlist` | `https://api.bunny.net/system/edgeserverlist/plain` |
+| IPv6 | `https://api.bunny.net/system/edgeserverlist/ipv6` | `https://api.bunny.net/system/edgeserverlist/ipv6/plain` |
+
+<RequestExample>
+
+```bash IPv4 (JSON)
+curl https://api.bunny.net/system/edgeserverlist
+```
+
+```bash IPv4 (plain text)
+curl https://api.bunny.net/system/edgeserverlist/plain
+```
+
+```bash IPv6 (JSON)
+curl https://api.bunny.net/system/edgeserverlist/ipv6
+```
+
+```bash IPv6 (plain text)
+curl https://api.bunny.net/system/edgeserverlist/ipv6/plain
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json application/json
+[
+  "89.187.188.227",
+  "89.187.188.228",
+  "89.187.162.249"
+]
+```
+
+```text text/plain
+89.187.188.227
+89.187.188.228
+89.187.162.249
+```
+
+</ResponseExample>
+
+### IPv4 addresses for one location
+
+To get the IPv4 addresses of a single location, add its [PoP code](/scripting/regions) to the plain text endpoint. For example, `DE` returns the edge servers in Frankfurt:
+
+```bash
+curl https://api.bunny.net/system/edgeserverlist/plain/DE
+```
+
+The PoP code is case-insensitive. An unknown code returns an empty response.
+
+## Keep your allowlist up to date
+
+<Warning>
+  Edge server IPs change as the network grows, without a separate
+  announcement. An allowlist that is never refreshed
+  will start blocking new edge servers, which shows up as `502` and `504`
+  errors for some visitors and locations.
+</Warning>
+
+- Refresh the list at least once a day, for example with a cron job that rewrites your firewall rules.
+- Replace the whole allowlist on each refresh instead of only adding new addresses, so retired servers are removed.
+- Allow the IPv6 list too if your origin accepts IPv6 connections. See [Origin Connectivity](/cdn/connectivity#origin-connectivity) for when edge servers connect over IPv6.
+
+## Other ways to identify CDN requests
+
+An IP allowlist isn't the only option. You can combine it with, or replace it by, one of these:
+
+- **Request headers:** Every origin request carries `Via: BunnyCDN` and the `CDN-PullZoneId` of your pull zone. See [Request headers sent to your origin](/cdn/request-headers-to-origin).
+- **Secret header:** Add a request header with a secret value using the **Set Request Header** action in [Edge Rules](/cdn/edge-rules/index), and have your origin reject requests without it. Unlike the other headers, it can't be guessed.
+- **Hidden origin hostname:** Use a unique, hard-to-guess hostname as your origin URL, so only bunny.net knows where to connect.
+
+## Other bunny.net services
+
+Magic Containers apps connect from their own node addresses. See [Magic Containers IP addresses](/magic-containers/ip-addresses).
