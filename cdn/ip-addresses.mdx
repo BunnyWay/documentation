@@ -55,13 +55,3 @@ curl https://api.bunny.net/system/edgeserverlist/ipv6/plain
 ```
 
 </ResponseExample>
-
-### IPv4 addresses for one location
-
-To get the IPv4 addresses of a single location, add its [PoP code](/scripting/regions) to the plain text endpoint. For example, `DE` returns the edge servers in Frankfurt:
-
-```bash
-curl https://api.bunny.net/system/edgeserverlist/plain/DE
-```
-
-The PoP code is case-insensitive. An unknown code returns an empty response.
