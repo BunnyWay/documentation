@@ -4,6 +4,16 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-08" tags={["Shield","(Improvement)"]}>
+  ## Bunny Shield rule for NemesIIS (CVE-2026-142748)
+
+  Bunny Shield has added a managed WAF rule to help protect web applications from NemesIIS (CVE-2026-142748), a remote code execution vulnerability in Microsoft .NET Framework.
+
+  For Shield Zones with the WAF in blocking mode, the rule blocks matching requests before they reach the origin. In log-only mode, it records matches and lets requests through. You can also set this rule to log-only or disable it for your zone.
+
+  Apply the Microsoft security update for your affected .NET Framework version to fix the underlying vulnerability.
+</Update>
+
 <Update label="2026-12-08" tags={["Edge Scripting","(New)"]}>
   ## Read client details from `request.bunny` in Edge Scripts
 
