@@ -175,7 +175,7 @@ A successful handshake prints the negotiated protocol, cipher suite, and key exc
 
 Common causes:
 
-* **Firewall blocking edge servers**: Allowlist the [edge server IP addresses](/cdn/ip-addresses) on your origin.
+* **Firewall blocking edge servers**: Whitelist the [edge server IP list](https://api.bunny.net/system/edgeserverlist) ([IPv6](https://api.bunny.net/system/edgeserverlist/ipv6)) on your origin. See [Edge server IP addresses](/cdn/ip-addresses) for details.
 * **No shared cipher suite**: Your origin only allows cipher suites we don't offer. Enable at least one suite from the [lists above](#cipher-suites).
 * **Invalid certificate with Verify Origin SSL enabled**: The certificate is expired, issued for a different hostname, or missing its intermediates. Serve a valid certificate with its full chain for the [SNI name](#sni).
 * **Wrong certificate or site served**: Your origin doesn't recognize the SNI name. Add the hostname to your origin's virtual host, or set a custom **Origin Host Header**.
