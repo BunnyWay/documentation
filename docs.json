@@ -771,8 +771,8 @@
                 "group": "Manage Files & Objects",
                 "pages": [
                   "storage/dashboard",
-                  "storage/http",
                   "storage/s3",
+                  "storage/http",
                   "storage/ftp",
                   {
                     "group": "SDKs",
