@@ -26,9 +26,9 @@ Live encoding is billed **per minute**. The rate depends on the **top output res
 
 | Top output resolution | Proposed price per minute |
 | --- | --- |
-| 1440p - 2160p / 4K | \$0.15 |
-| 720p - 1080p | \$0.05 |
-| 480p and below | \$0.025 |
+| UHD 1440p - 2160p / 4K | \$0.09 |
+| HD 720p - 1080p | \$0.03 |
+| SD 480p and below | \$0.02 |
 
 For example, a library with a 720p top output is billed at the 1080p rate, and a library with a 360p top output is billed at the 480p rate.
 
@@ -40,10 +40,10 @@ For example, a 1-hour stream with a 1080p top output costs:
 
 | Setup | Calculation | Live encoding cost |
 | --- | --- | --- |
-| Primary ingest only | 60 min × \$0.05 | \$3.00 |
-| Primary + backup ingest | 2 × 60 min × \$0.05 | \$6.00 |
+| Primary ingest only | 60 min × \$0.03 | \$1.80 |
+| Primary + backup ingest | 2 × 60 min × \$0.03 | \$3.80 |
 
-A Channel is billed the same way, for every minute an encoder is publishing to it. A Channel that runs 24/7 with a 1080p top output and primary ingest only costs 1,440 min × \$0.05 = \$72.00 per day.
+A Channel is billed the same way, for every minute an encoder is publishing to it. A Channel that runs 24/7 with a 1080p top output and primary ingest only costs 1,440 min × \$0.03 = \$43.20 per day.
 
 ### Other charges
 
@@ -58,15 +58,27 @@ Live encoding charges are in addition to your usual bunny.net usage:
 
 ## Limits
 
-- 12 hour maximum live duration for Events. Channels have no duration limit.
+### Trial & Account limits
+
+Some limits depend on whether you're on a free trial or a paid account:
+
+| Limit | Free trial (no payment card) | Free trial (with payment card) | Paid account |
+| --- | --- | --- | --- |
+| Concurrent live streams per account | 1 | 3 | 10. [Contact support](https://support.bunny.net) to raise this limit. |
+| Maximum live duration per Event | 1 hour live. 2 hours in total, including time in preview before the stream starts. | 12 hours | 12 hours |
+| RTMP outputs per stream | 1 | 4 | 4 |
+
+### Other limits
+
+- Channels have no duration limit.
 - 12 hour maximum DVR window for both Events and Channels.
 - An Event ends after 30 minutes without a connected encoder, including when it was started by auto-start. A Channel stays open until you stop it.
 - A Channel can't record a VOD.
 - Only the part of a stream after it was started is recorded.
-- 3 concurrent live streams per bunny account during closed preview, including auto-created streams.
 - Auto-create resume window: `0` to `86400` seconds (24 hours), `1800` seconds (30 minutes) by default.
 - **Startup delay.** The preview and the viewer playlist take 15-20 seconds to become available after the encoder connects and after the stream is started.
 - **10,000 concurrent viewers**. There is no guaranteed SLA during the closed preview, and larger audiences may need up to **6 months' advance notice**. If you expect more than 10,000 concurrent viewers, [contact support](https://support.bunny.net) before your event.
+- Bunny legacy player does not support Live stream playback.
 
 ## Ingest locations
 
@@ -82,7 +94,7 @@ These are known issues in the closed preview that we're working on:
 
 ## Feature support
 
-Some Bunny Stream features available for VOD (video on-demand) are not yet supported in Stream Live during the closed preview. However, once a live stream ends and is recorded as a VOD, it will gain support for those features - as long as they are enabled in your video library settings. 
+Some Bunny Stream features available for VOD (video on-demand) are not yet supported in Stream Live during the closed preview. However, once a live stream ends and is recorded as a VOD, it will gain support for those features - as long as they are enabled in your video library settings.
 
 | Feature | VOD | Stream Live |
 | --- | --- | --- |

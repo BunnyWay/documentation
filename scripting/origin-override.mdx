@@ -1,0 +1,79 @@
+---
+title: "Origin override"
+description: "Control whether a fetch from an Edge Script to your Pull Zone origin goes to the origin server the CDN selected or resolves the hostname through public DNS."
+---
+
+With the origin override, a `fetch()` to your Pull Zone's origin hostname goes
+to the origin server the CDN selected for the request your script is handling.
+The script and the CDN then reach the same server. It's on by default.
+
+Turn it off when a `fetch()` to that hostname should resolve it through public
+DNS instead. You can set it at three levels:
+
+| Level        | How to set it                                            | Applies to                                      |
+| ------------ | -------------------------------------------------------- | ----------------------------------------------- |
+| `fetch` call | `fetch(url, { bunny: { originOverride: false } })`       | That call                                       |
+| `Request`    | `new Request(url, { bunny: { originOverride: false } })` | Every fetch of that `Request` and of its copies |
+| Script       | `Bunny.v1.setOriginOverride(false)`                      | Every later fetch the script makes              |
+
+The most specific level wins: the `fetch` call, then the `Request`, then the
+script.
+
+## `Bunny.v1.setOriginOverride`
+
+Sets the origin override for the whole script.
+
+### Signature
+
+```typescript
+Bunny.v1.setOriginOverride(enabled: boolean): void;
+```
+
+### Parameters
+
+<ParamField body="enabled" type="boolean" required>
+  `true` sends fetches to the origin server the CDN selected. `false` resolves
+  the hostname through public DNS. Any other type throws a `TypeError`.
+</ParamField>
+
+## Example
+
+Call `setOriginOverride` at the top level of the script to set the default for
+every request, then set `bunny.originOverride` on the fetches that differ.
+
+```typescript
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+
+// Resolve the origin hostname through public DNS by default.
+Bunny.v1.setOriginOverride(false);
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  const url = new URL(request.url);
+
+  if (url.pathname.startsWith("/api/")) {
+    // This fetch goes to the origin server the CDN selected.
+    return fetch(request, { bunny: { originOverride: true } });
+  }
+
+  return fetch(request);
+});
+```
+
+A `Request` keeps its setting through `clone()` and `new Request(request,
+init)`, unless `init` sets its own.
+
+## When it doesn't apply
+
+The origin override never applies to:
+
+- a fetch that uses its own client from `Deno.createHttpClient`, such as the
+  clients in [HTTPS and SSL certificates](/scripting/https-ssl-certificates);
+- a fetch made outside a request, such as top-level code;
+- a request served from Perma-Cache.
+
+In these cases, a fetch resolves the hostname through public DNS.
+
+## Related resources
+
+- [Runtime](/scripting/runtime) - The globals and modules a script can use
+- [HTTPS and SSL certificates](/scripting/https-ssl-certificates) - Fetches with a client of their own
