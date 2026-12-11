@@ -686,8 +686,7 @@
                       "stream/player",
                       "stream/player-settings",
                       "stream/player-ui-language"
-                    ],
-                    "expanded": true
+                    ]
                   },
                   "stream/embedding",
                   "stream/playback-api",
@@ -771,8 +770,8 @@
                 "group": "Manage Files & Objects",
                 "pages": [
                   "storage/dashboard",
-                  "storage/http",
                   "storage/s3",
+                  "storage/http",
                   "storage/ftp",
                   {
                     "group": "SDKs",
