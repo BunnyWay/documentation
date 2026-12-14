@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "palm",
   "name": "bunny.net Documentation",
   "colors": {
     "primary": "#EF6126",
@@ -21,7 +21,7 @@
   "metadata": {
     "timestamp": true
   },
-    "integrations": {
+  "integrations": {
     "mixpanel": {
       "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
       "region": "eu"
@@ -34,10 +34,6 @@
       "href": "https://dash.bunny.net/auth/register"
     },
     "links": [
-      {
-        "href": "https://bunny.net/docs/api-reference",
-        "label": "API Reference"
-      },
       {
         "href": "https://github.com/BunnyWay",
         "label": "GitHub"
@@ -55,271 +51,23 @@
     }
   },
   "navigation": {
-    "products": [
+    "tabs": [
       {
-        "product": "Home",
-        "icon": "book-open",
-        "tabs": [
+        "tab": "Documentation",
+        "groups": [
           {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Get Started",
-                "pages": [
-                  "index",
-                  "quickstart",
-                  "changelog",
-                  "faq"
-                ]
-              },
-              {
-                "group": "Platform",
-                "pages": [
-                  "product-release-stages",
-                  "domains"
-                ]
-              },
-              {
-                "group": "Accounts & Billing",
-                "pages": [
-                  {
-                    "group": "Account Settings",
-                    "pages": [
-                      "account/index",
-                      "account/two-factor-authentication",
-                      "account/change-password",
-                      "account/appearance",
-                      "account/notification-settings",
-                      "account/api-keys",
-                      "account/scoped-api-keys",
-                      "account/integrations",
-                      "account/data-processing-agreement",
-                      "account/close-account",
-                      "account/account-suspended",
-                      "account/abuse-procedure",
-                      "account/dmca-procedure"
-                    ]
-                  },
-                  {
-                    "group": "Team Management",
-                    "pages": [
-                      "account/team-management/index",
-                      "account/team-management/add-team-member",
-                      "account/team-management/remove-team-member",
-                      "account/team-management/permissions"
-                    ]
-                  },
-                  {
-                    "group": "Billing",
-                    "pages": [
-                      "billing/add-funds",
-                      "billing/auto-recharge",
-                      "billing/negative-balance",
-                      "billing/billing-history",
-                      "billing/sales-tax"
-                    ]
-                  },
-                  {
-                    "group": "Affiliate Program",
-                    "pages": [
-                      "billing/affiliate-program",
-                      "billing/affiliate-best-practices",
-                      "billing/affiliate-guidelines"
-                    ]
-                  }
-                ]
-              }
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart",
+              "support"
             ]
-          }
-        ]
-      },
-      {
-        "product": "CDN",
-        "icon": "zap",
-        "description": "Accelerate and protect your content globally",
-        "tabs": [
+          },
           {
-            "tab": "Documentation",
-            "groups": [
+            "group": "Build",
+            "pages": [
               {
-                "group": "Documentation",
-                "pages": [
-                  "cdn/index",
-                  "cdn/quickstart",
-                  "cdn/regions",
-                  "cdn/pricing",
-                  "cdn/changelog",
-                  "cdn/limits",
-                  "cdn/connectivity",
-                  "cdn/ip-family-policy",
-                  "cdn/ip-addresses"
-                ]
-              },
-              {
-                "group": "Usage",
-                "pages": [
-                  {
-                    "group": "Caching",
-                    "pages": [
-                      "cdn/smart-cache",
-                      "cdn/vary-cache",
-                      "cdn/query-string-sort",
-                      "cdn/perma-cache",
-                      "cdn/request-coalescing",
-                      "cdn/purge-cache"
-                    ]
-                  },
-                  {
-                    "group": "Edge Rules",
-                    "pages": [
-                      "cdn/edge-rules/index",
-                      "cdn/edge-rules/trigger-path",
-                      "cdn/edge-rules/custom-cache-time",
-                      "cdn/edge-rules/redirect-hostname",
-                      "cdn/edge-rules/ip-origin",
-                      "cdn/edge-rules/dynamic-variables",
-                      "cdn/edge-rules/variable-expansion",
-                      "cdn/edge-rules/ordering",
-                      "cdn/edge-rules/pattern-matching"
-                    ]
-                  },
-                  {
-                    "group": "Load Balancer",
-                    "pages": [
-                      "cdn/load-balancer/index",
-                      "cdn/load-balancer/origins",
-                      "cdn/load-balancer/routing",
-                      "cdn/load-balancer/sticky-sessions",
-                      "cdn/load-balancer/health-and-failover",
-                      "cdn/load-balancer/statistics",
-                      "cdn/load-balancer/pricing"
-                    ]
-                  },
-                  {
-                    "group": "Performance",
-                    "pages": [
-                      "cdn/performance/index",
-                      "cdn/performance/origin-shield",
-                      "cdn/performance/smart-preloader",
-                      "cdn/performance/routing-filters",
-                      "cdn/performance/network-limits"
-                    ]
-                  },
-                  {
-                    "group": "Security",
-                    "pages": [
-                      "cdn/security/ssl",
-                      "cdn/security/origin-tls",
-                      "cdn/security/hotlink-protection",
-                      "cdn/security/geographic-blocking",
-                      {
-                        "group": "Token Authentication",
-                        "pages": [
-                          "cdn/security/token-authentication/index",
-                          "cdn/security/token-authentication/basic",
-                          "cdn/security/token-authentication/advanced"
-                        ]
-                      },
-                      "cdn/security/ja4-fingerprinting"
-                    ]
-                  },
-                  {
-                    "group": "Logging",
-                    "pages": [
-                      "cdn/logging/index",
-                      "cdn/logging/permanent-storage",
-                      "cdn/logging/forwarding",
-                      "cdn/logging/origin-errors"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Integrations",
-                "pages": [
-                  {
-                    "group": "CMS",
-                    "pages": [
-                      "cdn/integrations/cms/wordpress",
-                      "cdn/integrations/cms/typo3",
-                      "cdn/integrations/cms/joomla",
-                      "cdn/integrations/cms/expressionengine",
-                      "cdn/integrations/cms/shopware",
-                      "cdn/integrations/cms/drupal",
-                      "cdn/integrations/cms/prestashop",
-                      "cdn/integrations/cms/magento",
-                      "cdn/integrations/cms/discourse"
-                    ]
-                  },
-                  {
-                    "group": "Storage",
-                    "pages": [
-                      "cdn/integrations/storage/azure-blob",
-                      "cdn/integrations/storage/wasabi",
-                      "cdn/integrations/storage/amazon-s3",
-                      "cdn/integrations/storage/ovh",
-                      "cdn/integrations/storage/backblaze",
-                      "cdn/integrations/storage/digitalocean-spaces"
-                    ]
-                  },
-                  {
-                    "group": "Frameworks",
-                    "pages": [
-                      "cdn/integrations/frameworks/astro",
-                      "cdn/integrations/frameworks/nextjs"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "cdn/request-headers-to-origin",
-                  "cdn/custom-hostname",
-                  "cdn/cdn-acceleration",
-                  "cdn/verify-configuration",
-                  "cdn/ssl-setup",
-                  "cdn/seamless-migration",
-                  "cdn/custom-404-page",
-                  "cdn/websockets",
-                  "cdn/server-sent-events",
-                  {
-                    "group": "Frequently Asked Questions",
-                    "pages": [
-                      "cdn/frequently-asked-questions/etag-support",
-                      "cdn/frequently-asked-questions/cache-warming",
-                      "cdn/frequently-asked-questions/updating-files",
-                      "cdn/frequently-asked-questions/range-requests",
-                      "cdn/frequently-asked-questions/rtmp-streaming",
-                      "cdn/frequently-asked-questions/domain-limit",
-                      "cdn/frequently-asked-questions/mime-compression",
-                      "cdn/frequently-asked-questions/pop-routing"
-                    ]
-                  },
-                  {
-                    "group": "Troubleshooting",
-                    "pages": [
-                      "cdn/troubleshooting/run-traceroute",
-                      "cdn/troubleshooting/generate-a-har-file",
-                      "cdn/troubleshooting/still-slow"
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Magic Containers",
-        "icon": "box",
-        "description": "Deploy any app anywhere with Docker",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
+                "group": "Magic Containers",
                 "pages": [
                   "magic-containers/index",
                   "magic-containers/quickstart",
@@ -334,180 +82,555 @@
                     ]
                   },
                   "magic-containers/pricing",
-                  "magic-containers/changelog"
-                ]
-              },
-              {
-                "group": "Deployment",
-                "pages": [
-                  "magic-containers/deploy",
-                  "magic-containers/deploy-from-github",
-                  "magic-containers/deploy-with-github-actions",
-                  "magic-containers/image-registries",
-                  "magic-containers/regions",
-                  "magic-containers/ip-addresses",
+                  "magic-containers/changelog",
                   {
-                    "group": "Bunny Container Registry",
-                    "hidden": true,
+                    "group": "Deployment",
                     "pages": [
-                      "magic-containers/bunny-container-registry"
+                      "magic-containers/deploy",
+                      "magic-containers/deploy-from-github",
+                      "magic-containers/deploy-with-github-actions",
+                      "magic-containers/image-registries",
+                      "magic-containers/regions",
+                      "magic-containers/ip-addresses",
+                      {
+                        "group": "Bunny Container Registry",
+                        "hidden": true,
+                        "pages": [
+                          "magic-containers/bunny-container-registry"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Managing Apps",
+                    "pages": [
+                      "magic-containers/update",
+                      "magic-containers/deployments",
+                      "magic-containers/configuration",
+                      "magic-containers/environment-variables",
+                      "magic-containers/persistent-volumes",
+                      "magic-containers/ephemeral-storage",
+                      "magic-containers/endpoints",
+                      "magic-containers/undeploy",
+                      "magic-containers/delete"
+                    ]
+                  },
+                  {
+                    "group": "Observability",
+                    "pages": [
+                      "magic-containers/monitoring",
+                      "magic-containers/logs",
+                      "magic-containers/log-forwarding",
+                      "magic-containers/console",
+                      "magic-containers/health-checks"
+                    ]
+                  },
+                  {
+                    "group": "Platform",
+                    "pages": [
+                      "magic-containers/autoscaling",
+                      "magic-containers/rolling-updates",
+                      "magic-containers/deployment-strategies",
+                      "magic-containers/graceful-shutdown",
+                      "magic-containers/restart-policy",
+                      "magic-containers/sandbox",
+                      "magic-containers/multi-container",
+                      "magic-containers/app-metadata"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "magic-containers/limits",
+                      "magic-containers/troubleshooting",
+                      "magic-containers/faqs",
+                      "magic-containers/api-reference"
+                    ]
+                  },
+                  {
+                    "group": "Guides",
+                    "pages": [
+                      {
+                        "group": "Go",
+                        "pages": [
+                          "magic-containers/guides/simple-go-api"
+                        ]
+                      },
+                      {
+                        "group": "Node.js",
+                        "pages": [
+                          "magic-containers/guides/node-hono-api",
+                          "magic-containers/guides/node-express-api"
+                        ]
+                      },
+                      {
+                        "group": "PHP",
+                        "pages": [
+                          "magic-containers/guides/php-slim"
+                        ]
+                      },
+                      {
+                        "group": "Python",
+                        "pages": [
+                          "magic-containers/guides/python-fastapi"
+                        ]
+                      },
+                      {
+                        "group": "Web Frameworks",
+                        "pages": [
+                          "magic-containers/guides/astro",
+                          "magic-containers/guides/nextjs",
+                          "magic-containers/guides/nuxt",
+                          "magic-containers/guides/ruby-on-rails",
+                          "magic-containers/guides/laravel"
+                        ]
+                      },
+                      {
+                        "group": "Apps",
+                        "pages": [
+                          "magic-containers/guides/wordpress"
+                        ]
+                      },
+                      {
+                        "group": "Databases",
+                        "pages": [
+                          "magic-containers/guides/clickhouse",
+                          "magic-containers/guides/mariadb",
+                          "magic-containers/guides/postgresql",
+                          "magic-containers/guides/redis"
+                        ]
+                      }
                     ]
                   }
                 ]
               },
               {
-                "group": "Managing Apps",
-                "pages": [
-                  "magic-containers/update",
-                  "magic-containers/deployments",
-                  "magic-containers/configuration",
-                  "magic-containers/environment-variables",
-                  "magic-containers/persistent-volumes",
-                  "magic-containers/ephemeral-storage",
-                  "magic-containers/endpoints",
-                  "magic-containers/undeploy",
-                  "magic-containers/delete"
-                ]
-              },
-              {
-                "group": "Observability",
-                "pages": [
-                  "magic-containers/monitoring",
-                  "magic-containers/logs",
-                  "magic-containers/log-forwarding",
-                  "magic-containers/console",
-                  "magic-containers/health-checks"
-                ]
-              },
-              {
-                "group": "Platform",
-                "pages": [
-                  "magic-containers/autoscaling",
-                  "magic-containers/rolling-updates",
-                  "magic-containers/deployment-strategies",
-                  "magic-containers/graceful-shutdown",
-                  "magic-containers/restart-policy",
-                  "magic-containers/sandbox",
-                  "magic-containers/multi-container",
-                  "magic-containers/app-metadata"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "magic-containers/limits",
-                  "magic-containers/troubleshooting",
-                  "magic-containers/faqs",
-                  "magic-containers/api-reference"
-                ]
-              },
-              {
-                "group": "Guides",
-                "pages": [
-                  {
-                    "group": "Go",
-                    "pages": [
-                      "magic-containers/guides/simple-go-api"
-                    ]
-                  },
-                  {
-                    "group": "Node.js",
-                    "pages": [
-                      "magic-containers/guides/node-hono-api",
-                      "magic-containers/guides/node-express-api"
-                    ]
-                  },
-                  {
-                    "group": "PHP",
-                    "pages": [
-                      "magic-containers/guides/php-slim"
-                    ]
-                  },
-                  {
-                    "group": "Python",
-                    "pages": [
-                      "magic-containers/guides/python-fastapi"
-                    ]
-                  },
-                  {
-                    "group": "Web Frameworks",
-                    "pages": [
-                      "magic-containers/guides/astro",
-                      "magic-containers/guides/nextjs",
-                      "magic-containers/guides/nuxt",
-                      "magic-containers/guides/ruby-on-rails",
-                      "magic-containers/guides/laravel"
-                    ]
-                  },
-                  {
-                    "group": "Apps",
-                    "pages": [
-                      "magic-containers/guides/wordpress"
-                    ]
-                  },
-                  {
-                    "group": "Databases",
-                    "pages": [
-                      "magic-containers/guides/clickhouse",
-                      "magic-containers/guides/mariadb",
-                      "magic-containers/guides/postgresql",
-                      "magic-containers/guides/redis"
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Edge Scripting",
-        "icon": "code",
-        "description": "Deploy serverless code at the edge",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
+                "group": "Edge Scripting",
                 "pages": [
                   "scripting/index",
                   "scripting/quickstart",
                   "scripting/pricing",
-                  "scripting/changelog"
-                ]
-              },
-              {
-                "group": "Script Types",
-                "pages": [
+                  "scripting/changelog",
                   {
-                    "group": "Standalone",
+                    "group": "Script Types",
                     "pages": [
-                      "scripting/standalone/overview",
                       {
-                        "group": "Examples",
+                        "group": "Standalone",
                         "pages": [
-                          "scripting/standalone/examples/fetch-url",
-                          "scripting/standalone/examples/return-json",
-                          "scripting/standalone/examples/return-html",
-                          "scripting/standalone/examples/send-email",
-                          "scripting/standalone/examples/redirect-domain",
-                          "scripting/standalone/examples/weighted-routing",
-                          "scripting/standalone/examples/geo-routing"
+                          "scripting/standalone/overview",
+                          {
+                            "group": "Examples",
+                            "pages": [
+                              "scripting/standalone/examples/fetch-url",
+                              "scripting/standalone/examples/return-json",
+                              "scripting/standalone/examples/return-html",
+                              "scripting/standalone/examples/send-email",
+                              "scripting/standalone/examples/redirect-domain",
+                              "scripting/standalone/examples/weighted-routing",
+                              "scripting/standalone/examples/geo-routing"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "group": "Middleware",
+                        "pages": [
+                          "scripting/middleware/overview",
+                          {
+                            "group": "Examples",
+                            "pages": [
+                              "scripting/middleware/examples/modify-headers",
+                              "scripting/middleware/examples/modify-body",
+                              "scripting/middleware/examples/protect-cached-content"
+                            ]
+                          }
                         ]
                       }
                     ]
                   },
                   {
-                    "group": "Middleware",
+                    "group": "Deployment",
                     "pages": [
-                      "scripting/middleware/overview",
+                      "scripting/deployments",
+                      "scripting/github-actions",
+                      "scripting/github-integration",
+                      "scripting/environment-variables",
+                      "scripting/secrets"
+                    ]
+                  },
+                  {
+                    "group": "Observability",
+                    "pages": [
+                      "scripting/statistics",
+                      "scripting/logs"
+                    ]
+                  },
+                  {
+                    "group": "APIs",
+                    "pages": [
+                      "scripting/runtime",
+                      "scripting/origin-override",
+                      "scripting/request",
+                      "scripting/functions",
                       {
-                        "group": "Examples",
+                        "group": "Cache API",
                         "pages": [
-                          "scripting/middleware/examples/modify-headers",
-                          "scripting/middleware/examples/modify-body",
-                          "scripting/middleware/examples/protect-cached-content"
+                          "scripting/cache/index",
+                          "scripting/cache/managing-caches",
+                          "scripting/cache/reading-writing",
+                          "scripting/cache/examples"
+                        ]
+                      },
+                      "scripting/html-rewriter",
+                      "scripting/node-fs",
+                      "scripting/node-tls",
+                      "scripting/websockets",
+                      "scripting/server-sent-events"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "scripting/limits",
+                      "scripting/regions",
+                      "scripting/https-ssl-certificates",
+                      "scripting/before-cache",
+                      "scripting/api-reference"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Database",
+                "pages": [
+                  "database/index",
+                  "database/quickstart",
+                  "database/changelog",
+                  {
+                    "group": "Connect",
+                    "pages": [
+                      "database/connect/authorization",
+                      {
+                        "group": "SDKs",
+                        "pages": [
+                          "database/connect/typescript",
+                          "database/connect/go",
+                          "database/connect/rust",
+                          "database/connect/dotnet"
+                        ]
+                      },
+                      "database/connect/database-shell",
+                      "database/connect/sql-api",
+                      "database/connect/scripting",
+                      "database/connect/magic-containers"
+                    ]
+                  },
+                  {
+                    "group": "Tools",
+                    "pages": [
+                      "database/tools/database-client",
+                      "database/migrations"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "database/limits",
+                      {
+                        "group": "SQL Extensions",
+                        "pages": [
+                          "database/sql-extensions/index",
+                          "database/sql-extensions/full-text-search",
+                          "database/sql-extensions/vector-search",
+                          "database/sql-extensions/spatial",
+                          "database/sql-extensions/json",
+                          "database/sql-extensions/regular-expressions",
+                          "database/sql-extensions/identifiers-and-hashing",
+                          "database/sql-extensions/mathematics",
+                          "database/sql-extensions/statistics-and-text",
+                          "database/sql-extensions/sequences",
+                          "database/sql-extensions/introspection",
+                          "database/sql-extensions/syntax-extensions",
+                          "database/sql-extensions/connection-settings",
+                          "database/sql-extensions/core-functions"
+                        ]
+                      },
+                      "database/replication",
+                      "database/metrics",
+                      "database/durability-and-consistency",
+                      "database/api-reference"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Storage",
+                "pages": [
+                  "storage/index",
+                  "storage/quickstart",
+                  "storage/pricing",
+                  "storage/changelog",
+                  {
+                    "group": "Features",
+                    "pages": [
+                      "storage/storage-tiers",
+                      "storage/replication"
+                    ]
+                  },
+                  {
+                    "group": "Manage Files & Objects",
+                    "pages": [
+                      "storage/dashboard",
+                      "storage/s3",
+                      "storage/http",
+                      "storage/ftp",
+                      {
+                        "group": "SDKs",
+                        "pages": [
+                          "storage/typescript-sdk",
+                          "storage/php-sdk",
+                          "storage/dotnet-sdk",
+                          "storage/java-sdk"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Guides",
+                    "pages": [
+                      {
+                        "group": "Static Site Hosting",
+                        "pages": [
+                          "storage/static-site-hosting/index",
+                          {
+                            "group": "JavaScript Frameworks",
+                            "pages": [
+                              "storage/static-site-hosting/analog",
+                              "storage/static-site-hosting/angular",
+                              "storage/static-site-hosting/astro",
+                              "storage/static-site-hosting/brunch",
+                              "storage/static-site-hosting/ember",
+                              "storage/static-site-hosting/nextjs",
+                              "storage/static-site-hosting/nuxt",
+                              "storage/static-site-hosting/preact",
+                              "storage/static-site-hosting/qwik",
+                              "storage/static-site-hosting/react",
+                              "storage/static-site-hosting/react-router",
+                              "storage/static-site-hosting/solidstart",
+                              "storage/static-site-hosting/sveltekit",
+                              "storage/static-site-hosting/vite",
+                              "storage/static-site-hosting/vue"
+                            ]
+                          },
+                          {
+                            "group": "Static Site Generators",
+                            "pages": [
+                              "storage/static-site-hosting/elderjs",
+                              "storage/static-site-hosting/eleventy",
+                              "storage/static-site-hosting/gatsby",
+                              "storage/static-site-hosting/gridsome",
+                              "storage/static-site-hosting/hexo",
+                              "storage/static-site-hosting/hugo",
+                              "storage/static-site-hosting/jekyll",
+                              "storage/static-site-hosting/pelican",
+                              "storage/static-site-hosting/zola"
+                            ]
+                          },
+                          {
+                            "group": "Documentation",
+                            "pages": [
+                              "storage/static-site-hosting/docusaurus",
+                              "storage/static-site-hosting/mkdocs",
+                              "storage/static-site-hosting/sphinx",
+                              "storage/static-site-hosting/vitepress"
+                            ]
+                          },
+                          {
+                            "group": "Other",
+                            "pages": [
+                              "storage/static-site-hosting/blazor",
+                              "storage/static-site-hosting/static-html"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "storage/settings",
+                      "storage/limits",
+                      "storage/durability",
+                      "storage/api-reference"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Deliver and protect",
+            "pages": [
+              {
+                "group": "CDN",
+                "pages": [
+                  "cdn/index",
+                  "cdn/quickstart",
+                  "cdn/regions",
+                  "cdn/pricing",
+                  "cdn/changelog",
+                  "cdn/limits",
+                  "cdn/connectivity",
+                  "cdn/ip-family-policy",
+                  "cdn/ip-addresses",
+                  {
+                    "group": "Usage",
+                    "pages": [
+                      {
+                        "group": "Caching",
+                        "pages": [
+                          "cdn/smart-cache",
+                          "cdn/vary-cache",
+                          "cdn/query-string-sort",
+                          "cdn/perma-cache",
+                          "cdn/request-coalescing",
+                          "cdn/purge-cache"
+                        ]
+                      },
+                      {
+                        "group": "Edge Rules",
+                        "pages": [
+                          "cdn/edge-rules/index",
+                          "cdn/edge-rules/trigger-path",
+                          "cdn/edge-rules/custom-cache-time",
+                          "cdn/edge-rules/redirect-hostname",
+                          "cdn/edge-rules/ip-origin",
+                          "cdn/edge-rules/dynamic-variables",
+                          "cdn/edge-rules/variable-expansion",
+                          "cdn/edge-rules/ordering",
+                          "cdn/edge-rules/pattern-matching"
+                        ]
+                      },
+                      {
+                        "group": "Load Balancer",
+                        "pages": [
+                          "cdn/load-balancer/index",
+                          "cdn/load-balancer/origins",
+                          "cdn/load-balancer/routing",
+                          "cdn/load-balancer/sticky-sessions",
+                          "cdn/load-balancer/health-and-failover",
+                          "cdn/load-balancer/statistics",
+                          "cdn/load-balancer/pricing"
+                        ]
+                      },
+                      {
+                        "group": "Performance",
+                        "pages": [
+                          "cdn/performance/index",
+                          "cdn/performance/origin-shield",
+                          "cdn/performance/smart-preloader",
+                          "cdn/performance/routing-filters",
+                          "cdn/performance/network-limits"
+                        ]
+                      },
+                      {
+                        "group": "Security",
+                        "pages": [
+                          "cdn/security/ssl",
+                          "cdn/security/origin-tls",
+                          "cdn/security/hotlink-protection",
+                          "cdn/security/geographic-blocking",
+                          {
+                            "group": "Token Authentication",
+                            "pages": [
+                              "cdn/security/token-authentication/index",
+                              "cdn/security/token-authentication/basic",
+                              "cdn/security/token-authentication/advanced"
+                            ]
+                          },
+                          "cdn/security/ja4-fingerprinting"
+                        ]
+                      },
+                      {
+                        "group": "Logging",
+                        "pages": [
+                          "cdn/logging/index",
+                          "cdn/logging/permanent-storage",
+                          "cdn/logging/forwarding",
+                          "cdn/logging/origin-errors"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Integrations",
+                    "pages": [
+                      {
+                        "group": "CMS",
+                        "pages": [
+                          "cdn/integrations/cms/wordpress",
+                          "cdn/integrations/cms/typo3",
+                          "cdn/integrations/cms/joomla",
+                          "cdn/integrations/cms/expressionengine",
+                          "cdn/integrations/cms/shopware",
+                          "cdn/integrations/cms/drupal",
+                          "cdn/integrations/cms/prestashop",
+                          "cdn/integrations/cms/magento",
+                          "cdn/integrations/cms/discourse"
+                        ]
+                      },
+                      {
+                        "group": "Storage",
+                        "pages": [
+                          "cdn/integrations/storage/azure-blob",
+                          "cdn/integrations/storage/wasabi",
+                          "cdn/integrations/storage/amazon-s3",
+                          "cdn/integrations/storage/ovh",
+                          "cdn/integrations/storage/backblaze",
+                          "cdn/integrations/storage/digitalocean-spaces"
+                        ]
+                      },
+                      {
+                        "group": "Frameworks",
+                        "pages": [
+                          "cdn/integrations/frameworks/astro",
+                          "cdn/integrations/frameworks/nextjs"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "cdn/request-headers-to-origin",
+                      "cdn/custom-hostname",
+                      "cdn/cdn-acceleration",
+                      "cdn/verify-configuration",
+                      "cdn/ssl-setup",
+                      "cdn/seamless-migration",
+                      "cdn/custom-404-page",
+                      "cdn/websockets",
+                      "cdn/server-sent-events",
+                      {
+                        "group": "Frequently Asked Questions",
+                        "pages": [
+                          "cdn/frequently-asked-questions/etag-support",
+                          "cdn/frequently-asked-questions/cache-warming",
+                          "cdn/frequently-asked-questions/updating-files",
+                          "cdn/frequently-asked-questions/range-requests",
+                          "cdn/frequently-asked-questions/rtmp-streaming",
+                          "cdn/frequently-asked-questions/domain-limit",
+                          "cdn/frequently-asked-questions/mime-compression",
+                          "cdn/frequently-asked-questions/pop-routing"
+                        ]
+                      },
+                      {
+                        "group": "Troubleshooting",
+                        "pages": [
+                          "cdn/troubleshooting/run-traceroute",
+                          "cdn/troubleshooting/generate-a-har-file",
+                          "cdn/troubleshooting/still-slow"
                         ]
                       }
                     ]
@@ -515,145 +638,21 @@
                 ]
               },
               {
-                "group": "Deployment",
-                "pages": [
-                  "scripting/deployments",
-                  "scripting/github-actions",
-                  "scripting/github-integration",
-                  "scripting/environment-variables",
-                  "scripting/secrets"
-                ]
-              },
-              {
-                "group": "Observability",
-                "pages": [
-                  "scripting/statistics",
-                  "scripting/logs"
-                ]
-              },
-              {
-                "group": "APIs",
-                "pages": [
-                  "scripting/runtime",
-                  "scripting/origin-override",
-                  "scripting/request",
-                  "scripting/functions",
-                  {
-                    "group": "Cache API",
-                    "pages": [
-                      "scripting/cache/index",
-                      "scripting/cache/managing-caches",
-                      "scripting/cache/reading-writing",
-                      "scripting/cache/examples"
-                    ]
-                  },
-                  "scripting/html-rewriter",
-                  "scripting/node-fs",
-                  "scripting/node-tls",
-                  "scripting/websockets",
-                  "scripting/server-sent-events"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "scripting/limits",
-                  "scripting/regions",
-                  "scripting/https-ssl-certificates",
-                  "scripting/before-cache",
-                  "scripting/api-reference"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Stream",
-        "icon": "video",
-        "description": "Video streaming and delivery platform",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
+                "group": "Stream",
                 "pages": [
                   "stream/index",
-                  "stream/quickstart",
                   {
-                    "group": "Migrate to Bunny Stream",
-                    "expanded": true,
+                    "group": "Migrate",
                     "pages": [
                       "stream/migrate-from-mux",
                       "stream/migrate-from-cloudflare-stream",
                       "stream/migrate-from-vimeo",
                       "stream/migrate-from-wistia",
-                      "stream/migrate-from-s3"
+                      "stream/migrate-from-s3",
+                      "stream/vimeo2bunny"
                     ]
                   },
-                  "stream/authentication",
-                  "stream/pricing",
-                  "stream/changelog"
-                ]
-              },
-              {
-                "group": "Features",
-                "pages": [
-                  {
-                    "group": "Encoding",
-                    "pages": [
-                      "stream/encoding",
-                      "stream/adaptive-bitrate",
-                      "stream/multi-audio"
-                    ]
-                  },
-                  "stream/premium-encoding",
-                  "stream/transcribing",
-                  "stream/smart-generate",
-                  {
-                    "group": "MediaCage DRM",
-                    "pages": [
-                      "stream/drm/index",
-                      "stream/quickstart-mediacage-basic",
-                      "stream/quickstart-mediacage-enterprise",
-                      {
-                        "group": "Basic DRM",
-                        "pages": [
-                          "stream/mediacage-basic",
-                          "stream/mediacage-basic-guide"
-                        ]
-                      },
-                      {
-                        "group": "Enterprise DRM",
-                        "pages": [
-                          "stream/mediacage-enterprise",
-                          "stream/widevine-security-levels",
-                          "stream/widevine-l3",
-                          "stream/fairplay-deployment"
-                        ]
-                      }
-                    ]
-                  },
-                  "stream/vast",
-                  "stream/delivery-tiers",
-                  "stream/replication",
-                  {
-                    "group": "Security",
-                    "pages": [
-                      "stream/security",
-                      "stream/geo-blocking",
-                      "stream/security-options",
-                      "stream/token-authentication"
-                    ]
-                  },
-                  "stream/statistics",
-                  "stream/webhooks"
-                ]
-              },
-              {
-                "group": "Manage Videos",
-                "pages": [
+                  "stream/quickstart",
                   {
                     "group": "Upload",
                     "pages": [
@@ -668,317 +667,270 @@
                           "stream/upload/rails",
                           "stream/upload/django"
                         ]
-                      }
-                    ]
-                  },
-                  "stream/collections",
-                  "stream/tagging",
-                  "stream/metatags",
-                  "stream/storage-structure"
-                ]
-              },
-              {
-                "group": "Playback",
-                "pages": [
-                  {
-                    "group": "Bunny Player",
-                    "pages": [
-                      "stream/player",
-                      "stream/player-settings",
-                      "stream/player-ui-language"
-                    ]
-                  },
-                  "stream/embedding",
-                  "stream/playback-api",
-                  "stream/mp4-downloads",
-                  {
-                    "group": "Frameworks",
-                    "pages": [
-                      "stream/player/react",
-                      "stream/player/nextjs",
-                      "stream/player/vue",
-                      "stream/player/svelte",
-                      "stream/player/astro",
-                      "stream/player/javascript",
-                      "stream/player/signed-embeds"
+                      },
+                      {
+                        "group": "Encoding",
+                        "pages": [
+                          "stream/encoding",
+                          "stream/adaptive-bitrate",
+                          "stream/multi-audio"
+                        ]
+                      },
+                      "stream/premium-encoding",
+                      "stream/transcribing",
+                      "stream/smart-generate",
+                      "stream/collections",
+                      "stream/tagging",
+                      "stream/metatags",
+                      "stream/storage-structure",
+                      "stream/replication",
+                      "stream/webhooks",
+                      "stream/video-specification"
                     ]
                   },
                   {
-                    "group": "Mobile SDKs",
+                    "group": "Play",
                     "pages": [
-                      "stream/mobile-sdk",
-                      "stream/mobile-sdk-token-authentication",
-                      "stream/expo-video",
-                      "stream/android-sdk",
-                      "stream/ios-sdk",
-                      "stream/react-native-sdk"
-                    ],
-                    "tag": "New",
-                    "expanded": true
-                  },
-                  {
-                    "group": "3rd Party Players",
-                    "pages": [
-                      "stream/players/index",
-                      "stream/players/bitmovin",
-                      "stream/players/shaka",
-                      "stream/players/widevine",
-                      "stream/players/fairplay"
+                      {
+                        "group": "Bunny Player",
+                        "pages": [
+                          "stream/player",
+                          "stream/player-settings",
+                          "stream/player-ui-language"
+                        ]
+                      },
+                      "stream/embedding",
+                      "stream/playback-api",
+                      "stream/mp4-downloads",
+                      {
+                        "group": "Frameworks",
+                        "pages": [
+                          "stream/player/react",
+                          "stream/player/nextjs",
+                          "stream/player/vue",
+                          "stream/player/svelte",
+                          "stream/player/astro",
+                          "stream/player/javascript",
+                          "stream/player/signed-embeds"
+                        ]
+                      },
+                      {
+                        "group": "Mobile SDKs",
+                        "pages": [
+                          "stream/mobile-sdk",
+                          "stream/mobile-sdk-token-authentication",
+                          "stream/expo-video",
+                          "stream/android-sdk",
+                          "stream/ios-sdk",
+                          "stream/react-native-sdk"
+                        ],
+                        "tag": "New",
+                        "expanded": true
+                      },
+                      {
+                        "group": "3rd Party Players",
+                        "pages": [
+                          "stream/players/index",
+                          "stream/players/bitmovin",
+                          "stream/players/shaka",
+                          "stream/players/widevine",
+                          "stream/players/fairplay"
+                        ]
+                      },
+                      "stream/delivery-tiers",
+                      "stream/vast",
+                      "stream/statistics",
+                      "stream/custom-head-html-migration-guide"
                     ]
                   },
-                  "stream/custom-head-html-migration-guide"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "stream/video-specification",
-                  "stream/vimeo2bunny",
-                  "stream/data-and-privacy",
+                  {
+                    "group": "Secure",
+                    "pages": [
+                      "stream/authentication",
+                      {
+                        "group": "Security",
+                        "pages": [
+                          "stream/security",
+                          "stream/geo-blocking",
+                          "stream/security-options",
+                          "stream/token-authentication"
+                        ]
+                      },
+                      {
+                        "group": "MediaCage DRM",
+                        "pages": [
+                          "stream/drm/index",
+                          "stream/quickstart-mediacage-basic",
+                          "stream/quickstart-mediacage-enterprise",
+                          {
+                            "group": "Basic DRM",
+                            "pages": [
+                              "stream/mediacage-basic",
+                              "stream/mediacage-basic-guide"
+                            ]
+                          },
+                          {
+                            "group": "Enterprise DRM",
+                            "pages": [
+                              "stream/mediacage-enterprise",
+                              "stream/widevine-security-levels",
+                              "stream/widevine-l3",
+                              "stream/fairplay-deployment"
+                            ]
+                          }
+                        ]
+                      },
+                      "stream/data-and-privacy"
+                    ]
+                  },
+                  {
+                    "group": "Live",
+                    "pages": [
+                      "stream/live/index",
+                      "stream/live/quickstart",
+                      "stream/live/stream-types",
+                      "stream/live/ingest",
+                      "stream/live/obs-encoding-guide",
+                      "stream/live/ffmpeg-encoding-guide",
+                      "stream/live/auto-start-and-auto-create",
+                      "stream/live/webhooks",
+                      "stream/live/api",
+                      "stream/live/pricing-and-limits",
+                      "stream/live/troubleshooting"
+                    ]
+                  },
+                  "stream/pricing",
+                  "stream/changelog",
                   "stream/api-reference"
                 ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Storage",
-        "icon": "hard-drive",
-        "description": "Global object storage",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
-                "pages": [
-                  "storage/index",
-                  "storage/quickstart",
-                  "storage/pricing",
-                  "storage/changelog"
-                ]
               },
               {
-                "group": "Features",
-                "pages": [
-                  "storage/storage-tiers",
-                  "storage/replication"
-                ]
-              },
-              {
-                "group": "Manage Files & Objects",
-                "pages": [
-                  "storage/dashboard",
-                  "storage/s3",
-                  "storage/http",
-                  "storage/ftp",
-                  {
-                    "group": "SDKs",
-                    "pages": [
-                      "storage/typescript-sdk",
-                      "storage/php-sdk",
-                      "storage/dotnet-sdk",
-                      "storage/java-sdk"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Guides",
-                "pages": [
-                  {
-                    "group": "Static Site Hosting",
-                    "pages": [
-                      "storage/static-site-hosting/index",
-                      {
-                        "group": "JavaScript Frameworks",
-                        "pages": [
-                          "storage/static-site-hosting/analog",
-                          "storage/static-site-hosting/angular",
-                          "storage/static-site-hosting/astro",
-                          "storage/static-site-hosting/brunch",
-                          "storage/static-site-hosting/ember",
-                          "storage/static-site-hosting/nextjs",
-                          "storage/static-site-hosting/nuxt",
-                          "storage/static-site-hosting/preact",
-                          "storage/static-site-hosting/qwik",
-                          "storage/static-site-hosting/react",
-                          "storage/static-site-hosting/react-router",
-                          "storage/static-site-hosting/solidstart",
-                          "storage/static-site-hosting/sveltekit",
-                          "storage/static-site-hosting/vite",
-                          "storage/static-site-hosting/vue"
-                        ]
-                      },
-                      {
-                        "group": "Static Site Generators",
-                        "pages": [
-                          "storage/static-site-hosting/elderjs",
-                          "storage/static-site-hosting/eleventy",
-                          "storage/static-site-hosting/gatsby",
-                          "storage/static-site-hosting/gridsome",
-                          "storage/static-site-hosting/hexo",
-                          "storage/static-site-hosting/hugo",
-                          "storage/static-site-hosting/jekyll",
-                          "storage/static-site-hosting/pelican",
-                          "storage/static-site-hosting/zola"
-                        ]
-                      },
-                      {
-                        "group": "Documentation",
-                        "pages": [
-                          "storage/static-site-hosting/docusaurus",
-                          "storage/static-site-hosting/mkdocs",
-                          "storage/static-site-hosting/sphinx",
-                          "storage/static-site-hosting/vitepress"
-                        ]
-                      },
-                      {
-                        "group": "Other",
-                        "pages": [
-                          "storage/static-site-hosting/blazor",
-                          "storage/static-site-hosting/static-html"
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "storage/settings",
-                  "storage/limits",
-                  "storage/durability",
-                  "storage/api-reference"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Shield",
-        "icon": "shield",
-        "description": "Stay protected and online no matter what",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
-                "pages": [
-                  "shield/index",
-                  "shield/quickstart",
-                  "shield/pricing",
-                  "shield/changelog"
-                ]
-              },
-              {
-                "group": "Protection Features",
-                "pages": [
-                  {
-                    "group": "WAF",
-                    "pages": [
-                      "shield/waf",
-                      "shield/rule-engine",
-                      "shield/custom-waf-rule"
-                    ]
-                  },
-                  {
-                    "group": "Rate Limiting",
-                    "pages": [
-                      "shield/rate-limiting",
-                      "shield/custom-rate-limit-rule"
-                    ]
-                  },
-                  "shield/ddos",
-                  "shield/bot-detection",
-                  "shield/access-lists",
-                  "shield/upload-scanning",
-                  "shield/api-guardian"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "shield/custom-response-pages",
-                  "shield/verified-bots",
-                  "shield/metrics",
-                  "shield/cookies",
-                  "shield/troubleshooting",
-                  "shield/api-reference"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Optimizer",
-        "icon": "sparkles",
-        "description": "Automatic image and web optimization.",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
+                "group": "Optimizer",
                 "pages": [
                   "optimizer/index",
                   "optimizer/quickstart",
                   "optimizer/pricing",
-                  "optimizer/changelog"
-                ]
-              },
-              {
-                "group": "Features",
-                "pages": [
-                  "optimizer/automatic-optimization",
+                  "optimizer/changelog",
                   {
-                    "group": "Dynamic Images API",
+                    "group": "Features",
                     "pages": [
-                      "optimizer/dynamic-images/overview",
-                      "optimizer/dynamic-images/face-detection",
-                      "optimizer/dynamic-images/resizing",
-                      "optimizer/dynamic-images/cropping",
-                      "optimizer/dynamic-images/luminosity",
-                      "optimizer/dynamic-images/color-manipulation",
-                      "optimizer/dynamic-images/reflections-and-rotations",
-                      "optimizer/dynamic-images/blur-and-sharpen",
-                      "optimizer/dynamic-images/quality",
-                      "optimizer/dynamic-images/formats"
+                      "optimizer/automatic-optimization",
+                      {
+                        "group": "Dynamic Images API",
+                        "pages": [
+                          "optimizer/dynamic-images/overview",
+                          "optimizer/dynamic-images/face-detection",
+                          "optimizer/dynamic-images/resizing",
+                          "optimizer/dynamic-images/cropping",
+                          "optimizer/dynamic-images/luminosity",
+                          "optimizer/dynamic-images/color-manipulation",
+                          "optimizer/dynamic-images/reflections-and-rotations",
+                          "optimizer/dynamic-images/blur-and-sharpen",
+                          "optimizer/dynamic-images/quality",
+                          "optimizer/dynamic-images/formats"
+                        ]
+                      },
+                      "optimizer/image-classes",
+                      "optimizer/watermarking",
+                      "optimizer/burrow-smart-routing",
+                      "optimizer/html-prerender",
+                      "optimizer/agent-readability"
                     ]
                   },
-                  "optimizer/image-classes",
-                  "optimizer/watermarking",
-                  "optimizer/burrow-smart-routing",
-                  "optimizer/html-prerender",
-                  "optimizer/agent-readability"
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "optimizer/limits",
+                      "optimizer/troubleshooting"
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Reference",
+                "group": "Shield",
                 "pages": [
-                  "optimizer/limits",
-                  "optimizer/troubleshooting"
+                  "shield/index",
+                  "shield/quickstart",
+                  "shield/pricing",
+                  "shield/changelog",
+                  {
+                    "group": "Protection Features",
+                    "pages": [
+                      {
+                        "group": "WAF",
+                        "pages": [
+                          "shield/waf",
+                          "shield/rule-engine",
+                          "shield/custom-waf-rule"
+                        ]
+                      },
+                      {
+                        "group": "Rate Limiting",
+                        "pages": [
+                          "shield/rate-limiting",
+                          "shield/custom-rate-limit-rule"
+                        ]
+                      },
+                      "shield/ddos",
+                      "shield/bot-detection",
+                      "shield/access-lists",
+                      "shield/upload-scanning",
+                      "shield/api-guardian"
+                    ]
+                  },
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "shield/custom-response-pages",
+                      "shield/verified-bots",
+                      "shield/metrics",
+                      "shield/cookies",
+                      "shield/troubleshooting",
+                      "shield/api-reference"
+                    ]
+                  }
                 ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Fonts",
-        "icon": "type",
-        "description": "Privacy-first web fonts, compatible with Google Fonts",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
+              },
               {
-                "group": "Documentation",
+                "group": "DNS",
+                "pages": [
+                  "dns/index",
+                  "dns/quickstart",
+                  "dns/changelog",
+                  {
+                    "group": "DNS Management",
+                    "pages": [
+                      "dns/records",
+                      "dns/nameservers",
+                      "dns/import-export",
+                      "dns/dnssec",
+                      "dns/logging",
+                      "dns/statistics",
+                      "dns/limits"
+                    ]
+                  },
+                  {
+                    "group": "Scriptable DNS",
+                    "pages": [
+                      "dns/scriptable/introduction",
+                      "dns/scriptable/query-response-object-types",
+                      "dns/scriptable/helper-objects"
+                    ]
+                  },
+                  {
+                    "group": "Troubleshooting",
+                    "pages": [
+                      "dns/troubleshooting/domain-unavailable",
+                      "dns/troubleshooting/aaaa-queries-in-logs",
+                      "dns/troubleshooting/cdn-acceleration-ssl",
+                      "dns/troubleshooting/cdn-acceleration-not-activating",
+                      "dns/troubleshooting/rdr-record-ssl"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Fonts",
                 "pages": [
                   "fonts/index",
                   "fonts/quickstart",
@@ -986,419 +938,314 @@
                 ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "product": "DNS",
-        "icon": "globe",
-        "description": "Unlock the true power of DNS with an ultra-fast scriptable platform",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
-                "pages": [
-                  "dns/index",
-                  "dns/quickstart",
-                  "dns/changelog"
-                ]
-              },
-              {
-                "group": "DNS Management",
-                "pages": [
-                  "dns/records",
-                  "dns/nameservers",
-                  "dns/import-export",
-                  "dns/dnssec",
-                  "dns/logging",
-                  "dns/statistics",
-                  "dns/limits"
-                ]
-              },
-              {
-                "group": "Scriptable DNS",
-                "pages": [
-                  "dns/scriptable/introduction",
-                  "dns/scriptable/query-response-object-types",
-                  "dns/scriptable/helper-objects"
-                ]
-              },
-              {
-                "group": "Troubleshooting",
-                "pages": [
-                  "dns/troubleshooting/domain-unavailable",
-                  "dns/troubleshooting/aaaa-queries-in-logs",
-                  "dns/troubleshooting/cdn-acceleration-ssl",
-                  "dns/troubleshooting/cdn-acceleration-not-activating",
-                  "dns/troubleshooting/rdr-record-ssl"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Database",
-        "icon": "database",
-        "description": "Serverless SQLite over HTTP",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
-                "pages": [
-                  "database/index",
-                  "database/quickstart",
-                  "database/changelog"
-                ]
-              },
-              {
-                "group": "Connect",
-                "pages": [
-                  "database/connect/authorization",
-                  {
-                    "group": "SDKs",
-                    "pages": [
-                      "database/connect/typescript",
-                      "database/connect/go",
-                      "database/connect/rust",
-                      "database/connect/dotnet"
-                    ]
-                  },
-                  "database/connect/database-shell",
-                  "database/connect/sql-api",
-                  "database/connect/scripting",
-                  "database/connect/magic-containers"
-                ]
-              },
-              {
-                "group": "Tools",
-                "pages": [
-                  "database/tools/database-client",
-                  "database/migrations"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "database/limits",
-                  {
-                    "group": "SQL Extensions",
-                    "pages": [
-                      "database/sql-extensions/index",
-                      "database/sql-extensions/full-text-search",
-                      "database/sql-extensions/vector-search",
-                      "database/sql-extensions/spatial",
-                      "database/sql-extensions/json",
-                      "database/sql-extensions/regular-expressions",
-                      "database/sql-extensions/identifiers-and-hashing",
-                      "database/sql-extensions/mathematics",
-                      "database/sql-extensions/statistics-and-text",
-                      "database/sql-extensions/sequences",
-                      "database/sql-extensions/introspection",
-                      "database/sql-extensions/syntax-extensions",
-                      "database/sql-extensions/connection-settings",
-                      "database/sql-extensions/core-functions"
-                    ]
-                  },
-                  "database/replication",
-                  "database/metrics",
-                  "database/durability-and-consistency",
-                  "database/api-reference"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Integrations",
-        "icon": "puzzle",
-        "description": "Official and third-party plugins and integrations",
-        "tabs": [
-          {
-            "tab": "WordPress",
-            "groups": [
-              {
-                "group": "WordPress",
-                "pages": [
-                  "integrations/wordpress/index",
-                  "integrations/wordpress/quickstart",
-                  "integrations/wordpress/support-policy"
-                ]
-              },
-              {
-                "group": "Guides",
-                "pages": [
-                  "integrations/wordpress/dns",
-                  "integrations/wordpress/offloader",
-                  "integrations/wordpress/shield",
-                  "integrations/wordpress/stream"
-                ]
-              },
-              {
-                "group": "Troubleshooting",
-                "pages": [
-                  "integrations/wordpress/troubleshooting-static-urls",
-                  "integrations/wordpress/troubleshooting-plugin-conflicts",
-                  "integrations/wordpress/troubleshooting-acceleration-not-enabled",
-                  "integrations/wordpress/move-files-to-wordpress"
-                ]
-              },
-              {
-                "group": "Third-Party Plugins",
-                "pages": [
-                  "integrations/wordpress/wp-rocket",
-                  "integrations/wordpress/w3-total-cache"
-                ]
-              }
-            ]
           },
           {
-            "tab": "Terraform",
-            "groups": [
+            "group": "Manage",
+            "pages": [
               {
-                "group": "Terraform",
+                "group": "Account",
                 "pages": [
-                  "integrations/terraform/index",
-                  "integrations/terraform/quickstart"
-                ]
-              },
-              {
-                "group": "Reference",
-                "pages": [
-                  "integrations/terraform/authentication",
-                  "integrations/terraform/resources",
-                  "integrations/terraform/data-sources"
-                ]
-              },
-              {
-                "group": "Guides",
-                "pages": [
-                  "integrations/terraform/importing-stream-library",
-                  "integrations/terraform/edgescript-pullzone"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "cPanel",
-            "groups": [
-              {
-                "group": "cPanel",
-                "pages": [
-                  "integrations/cpanel/index",
-                  "integrations/cpanel/quickstart",
-                  "integrations/cpanel/changelog"
-                ]
-              },
-              {
-                "group": "Guides",
-                "pages": [
-                  "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers",
-                  "integrations/cpanel/whmcs-product-addon"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "CLI",
-        "icon": "terminal",
-        "description": "Manage bunny.net from your terminal",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
-                "pages": [
-                  "cli/index",
-                  "cli/quickstart",
-                  "cli/installation",
-                  "cli/configuration",
-                  "cli/commands/auth",
-                  "cli/changelog"
-                ]
-              },
-              {
-                "group": "Commands",
-                "pages": [
-                  "cli/commands/config",
-                  "cli/commands/db",
-                  "cli/commands/dns",
-                  "cli/commands/scripts",
-                  "cli/commands/storage",
-                  "cli/commands/sites",
-                  "cli/commands/sandbox",
-                  "cli/commands/stream",
+                  "account/index",
+                  "account/two-factor-authentication",
+                  "account/change-password",
+                  "account/appearance",
+                  "account/notification-settings",
+                  "account/api-keys",
+                  "account/scoped-api-keys",
+                  "account/integrations",
+                  "account/data-processing-agreement",
+                  "account/close-account",
+                  "account/account-suspended",
+                  "account/abuse-procedure",
+                  "account/dmca-procedure",
                   {
-                    "group": "Registry",
-                    "hidden": true,
+                    "group": "Team Management",
                     "pages": [
-                      "cli/commands/registry"
+                      "account/team-management/index",
+                      "account/team-management/add-team-member",
+                      "account/team-management/remove-team-member",
+                      "account/team-management/permissions"
+                    ]
+                  },
+                  "product-release-stages",
+                  "domains",
+                  "faq"
+                ]
+              },
+              {
+                "group": "Billing",
+                "pages": [
+                  "billing/add-funds",
+                  "billing/auto-recharge",
+                  "billing/negative-balance",
+                  "billing/billing-history",
+                  "billing/sales-tax",
+                  {
+                    "group": "Affiliate Program",
+                    "pages": [
+                      "billing/affiliate-program",
+                      "billing/affiliate-best-practices",
+                      "billing/affiliate-guidelines"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Integrations",
+                "pages": [
+                  {
+                    "group": "WordPress",
+                    "pages": [
+                      "integrations/wordpress/index",
+                      "integrations/wordpress/quickstart",
+                      "integrations/wordpress/support-policy",
+                      {
+                        "group": "Guides",
+                        "pages": [
+                          "integrations/wordpress/dns",
+                          "integrations/wordpress/offloader",
+                          "integrations/wordpress/shield",
+                          "integrations/wordpress/stream"
+                        ]
+                      },
+                      {
+                        "group": "Troubleshooting",
+                        "pages": [
+                          "integrations/wordpress/troubleshooting-static-urls",
+                          "integrations/wordpress/troubleshooting-plugin-conflicts",
+                          "integrations/wordpress/troubleshooting-acceleration-not-enabled",
+                          "integrations/wordpress/move-files-to-wordpress"
+                        ]
+                      },
+                      {
+                        "group": "Third-Party Plugins",
+                        "pages": [
+                          "integrations/wordpress/wp-rocket",
+                          "integrations/wordpress/w3-total-cache"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "group": "Registries",
-                    "hidden": true,
+                    "group": "Terraform",
                     "pages": [
-                      "cli/commands/registries"
+                      "integrations/terraform/index",
+                      "integrations/terraform/quickstart",
+                      {
+                        "group": "Reference",
+                        "pages": [
+                          "integrations/terraform/authentication",
+                          "integrations/terraform/resources",
+                          "integrations/terraform/data-sources"
+                        ]
+                      },
+                      {
+                        "group": "Guides",
+                        "pages": [
+                          "integrations/terraform/importing-stream-library",
+                          "integrations/terraform/edgescript-pullzone"
+                        ]
+                      }
                     ]
                   },
-                  "cli/commands/api"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "API Reference",
-        "icon": "square-terminal",
-        "description": "Build & Integrate with the Platform API",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "API Reference",
-                "pages": [
-                  "api-reference/index",
-                  "api-reference/quickstart",
-                  "api-reference/authentication",
-                  "api-reference/scoped-api-keys",
-                  "openapi"
+                  {
+                    "group": "cPanel",
+                    "pages": [
+                      "integrations/cpanel/index",
+                      "integrations/cpanel/quickstart",
+                      "integrations/cpanel/changelog",
+                      {
+                        "group": "Guides",
+                        "pages": [
+                          "integrations/cpanel/configuration",
+                          "integrations/cpanel/custom-nameservers",
+                          "integrations/cpanel/whmcs-product-addon"
+                        ]
+                      }
+                    ]
+                  }
                 ]
               },
               {
-                "group": "Core Platform API",
-                "openapi": {
-                  "source": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
-                  "directory": "api-reference/core"
-                },
-                "pages": [
-                  "api-reference/core/index",
-                  "api-reference/core/errors",
-                  "api-reference/core/statistics-date-ranges"
-                ]
-              },
-              {
-                "group": "Origin Errors API",
-                "openapi": {
-                  "source": "/api-reference/origin-errors/openapi.json",
-                  "directory": "api-reference/origin-errors"
-                },
-                "pages": [
-                  "api-reference/origin-errors/index"
-                ]
-              },
-              {
-                "group": "CDN Logging API",
-                "openapi": {
-                  "source": "https://logging.bunnycdn.com/docs/all/swagger.json",
-                  "directory": "api-reference/cdn-logging"
-                },
-                "pages": [
-                  "api-reference/cdn-logging/index"
-                ]
-              },
-              {
-                "group": "Storage API",
-                "openapi": {
-                  "source": "/api-reference/storage/openapi.json",
-                  "directory": "api-reference/storage"
-                },
-                "pages": [
-                  "api-reference/storage/index"
-                ]
-              },
-              {
-                "group": "Stream API",
-                "openapi": {
-                  "source": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
-                  "directory": "api-reference/stream"
-                },
-                "pages": [
-                  "api-reference/stream/index"
-                ]
-              },
-              {
-                "group": "Shield API",
-                "openapi": {
-                  "source": "https://api.bunny.net/shield/docs/v1/swagger.json",
-                  "directory": "api-reference/shield"
-                },
-                "pages": [
-                  "api-reference/shield/index"
-                ]
-              },
-              {
-                "group": "Edge Scripting API",
-                "openapi": {
-                  "source": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
-                  "directory": "api-reference/scripting"
-                },
-                "pages": [
-                  "api-reference/scripting/index"
-                ]
-              },
-              {
-                "group": "Magic Containers API",
-                "openapi": {
-                  "source": "https://api-mc.opsbunny.net/docs/public/swagger.json",
-                  "directory": "api-reference/magic-containers"
-                },
-                "pages": [
-                  "api-reference/magic-containers/overview"
-                ]
-              },
-              {
-                "group": "Database API",
-                "openapi": {
-                  "source": "https://api.bunny.net/database/docs/private/api.json",
-                  "directory": "api-reference/database"
-                },
-                "pages": [
-                  "api-reference/database/index"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Partners",
-        "icon": "handshake",
-        "description": "Manage customers, pricing, and billing as a bunny.net partner",
-        "tabs": [
-          {
-            "tab": "Documentation",
-            "groups": [
-              {
-                "group": "Documentation",
+                "group": "Partners",
                 "pages": [
                   "partners/index"
                 ]
-              },
-              {
-                "group": "API Reference",
-                "openapi": {
-                  "source": "https://core-api-public-docs.b-cdn.net/docs/v3/PartnerPortal.json",
-                  "directory": "api-reference/partner"
-                },
-                "pages": [
-                  "api-reference/partner/index"
-                ]
               }
             ]
           }
         ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Reference",
+            "pages": [
+              "api-reference/index",
+              "api-reference/quickstart",
+              "api-reference/authentication",
+              "api-reference/scoped-api-keys",
+              "openapi"
+            ]
+          },
+          {
+            "group": "Core Platform API",
+            "openapi": {
+              "source": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+              "directory": "api-reference/core"
+            },
+            "pages": [
+              "api-reference/core/index",
+              "api-reference/core/errors",
+              "api-reference/core/statistics-date-ranges"
+            ]
+          },
+          {
+            "group": "Origin Errors API",
+            "openapi": {
+              "source": "/api-reference/origin-errors/openapi.json",
+              "directory": "api-reference/origin-errors"
+            },
+            "pages": [
+              "api-reference/origin-errors/index"
+            ]
+          },
+          {
+            "group": "CDN Logging API",
+            "openapi": {
+              "source": "https://logging.bunnycdn.com/docs/all/swagger.json",
+              "directory": "api-reference/cdn-logging"
+            },
+            "pages": [
+              "api-reference/cdn-logging/index"
+            ]
+          },
+          {
+            "group": "Storage API",
+            "openapi": {
+              "source": "/api-reference/storage/openapi.json",
+              "directory": "api-reference/storage"
+            },
+            "pages": [
+              "api-reference/storage/index"
+            ]
+          },
+          {
+            "group": "Stream API",
+            "openapi": {
+              "source": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+              "directory": "api-reference/stream"
+            },
+            "pages": [
+              "api-reference/stream/index"
+            ]
+          },
+          {
+            "group": "Shield API",
+            "openapi": {
+              "source": "https://api.bunny.net/shield/docs/v1/swagger.json",
+              "directory": "api-reference/shield"
+            },
+            "pages": [
+              "api-reference/shield/index"
+            ]
+          },
+          {
+            "group": "Edge Scripting API",
+            "openapi": {
+              "source": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+              "directory": "api-reference/scripting"
+            },
+            "pages": [
+              "api-reference/scripting/index"
+            ]
+          },
+          {
+            "group": "Magic Containers API",
+            "openapi": {
+              "source": "https://api-mc.opsbunny.net/docs/public/swagger.json",
+              "directory": "api-reference/magic-containers"
+            },
+            "pages": [
+              "api-reference/magic-containers/overview"
+            ]
+          },
+          {
+            "group": "Database API",
+            "openapi": {
+              "source": "https://api.bunny.net/database/docs/private/api.json",
+              "directory": "api-reference/database"
+            },
+            "pages": [
+              "api-reference/database/index"
+            ]
+          },
+          {
+            "group": "Partner API",
+            "openapi": {
+              "source": "https://core-api-public-docs.b-cdn.net/docs/v3/PartnerPortal.json",
+              "directory": "api-reference/partner"
+            },
+            "pages": [
+              "api-reference/partner/index"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "cli/index",
+              "cli/quickstart",
+              "cli/installation",
+              "cli/configuration",
+              "cli/commands/auth",
+              "cli/changelog"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/commands/config",
+              "cli/commands/db",
+              "cli/commands/dns",
+              "cli/commands/scripts",
+              "cli/commands/storage",
+              "cli/commands/sites",
+              "cli/commands/sandbox",
+              "cli/commands/stream",
+              {
+                "group": "Registry",
+                "hidden": true,
+                "pages": [
+                  "cli/commands/registry"
+                ]
+              },
+              {
+                "group": "Registries",
+                "hidden": true,
+                "pages": [
+                  "cli/commands/registries"
+                ]
+              },
+              "cli/commands/api"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "pages": [
+          "changelog"
+        ]
+      },
+      {
+        "tab": "Tutorials",
+        "href": "https://bunny.net/blog/tag/tips-tricks/"
       }
     ]
   },
