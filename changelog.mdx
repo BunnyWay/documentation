@@ -16,6 +16,16 @@ rss: true
   The CLI does the same with `bunny storage zones create --pull-zone`. Add `--domain` to attach a custom domain at the same time. [Learn more](/cli/commands/storage)
 </Update>
 
+<Update label="2026-12-14" tags={["Edge Scripting","(Improvement)"]}>
+  ## Connect a Storage Zone when you create an Edge Script
+
+  When you create an Edge Script in the dashboard, you can now create a new Storage Zone or pick an existing one. We add its access key as a secret, and its name, region, and hostname as variables, so the script can read and write files with the [Bunny Storage SDK](/storage/typescript-sdk) straight away.
+
+  This sits next to the Bunny Database option in the same flow, which adds a CRUD API script template when you create a new database. [Learn more](/scripting/secrets)
+
+  ![Connect a Storage Zone](/images/changelog/edge-scripting-add-storage-zone.png)
+</Update>
+
 <Update label="2026-12-11" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield emergency pre-disclosure rule for CVE-2026-105519
 
@@ -62,6 +72,14 @@ rss: true
   A `fetch()` from an Edge Script to your Pull Zone's origin hostname now goes to the origin server the CDN selected for the request, so the script and the CDN reach the same server. Turn it off for one `fetch` call, for one `Request`, or for the whole script with `Bunny.v1.setOriginOverride(false)`.
 
   Callbacks scheduled with `setTimeout`, `setInterval`, `setImmediate`, and `queueMicrotask` now also keep the `AsyncLocalStorage` context of the request that scheduled them. [Learn more](/scripting/origin-override)
+</Update>
+
+<Update label="2026-12-04" tags={["Magic Containers","(Improvement)"]}>
+  ## Manage persistent volume mounts across containers
+
+  You can now change which containers mount a persistent volume from the **Manage mounts** dialog in the **Volumes** tab. Mount a volume in several containers of the same pod, each at its own path, or unmount and move mounts. All changes are saved together, so your pods restart only once.
+
+  New statuses such as **Attaching**, **Partially attached**, and **Detaching** show when a volume is waiting for pods to restart with the new mounts. [Learn more](/magic-containers/persistent-volumes#manage-mounts)
 </Update>
 
 <Update label="2026-12-03">
