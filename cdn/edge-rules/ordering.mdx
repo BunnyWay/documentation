@@ -9,31 +9,37 @@ description: "Control the sequence of your Edge Rules to fine-tune behavior and 
 Edge Rules execute in the order defined by the **OrderIndex**. Rules are always processed from the smallest to the largest **OrderIndex** value:
 
 - A rule with `OrderIndex = 1` will execute **before** a rule with `OrderIndex = 2`.
-- All rules are executed sequentially based on their index.
+- Negative values are supported and run before positive ones: `-3`, `-2`, `-1`, then `1`, `2`, `3`.
+- Give every rule a unique `OrderIndex`. Uniqueness is checked when a rule is created, but not when it is updated. Rules that share an `OrderIndex` run in an undefined order.
 
 This allows you to control which rules should apply first, which is especially important when multiple rules affect the same headers or behaviors.
 
-## Default Behavior: What Happens if No `OrderIndex` Is Set?
+## OrderIndex `0`: Not Set
 
-If you do not specify an `OrderIndex` for your Edge Rules:
+An `OrderIndex` of `0` (or leaving it out) means **no index set**. It is never stored as a position for your rules:
 
-- Rules will execute in **the order they were created**.
+- **Creating a rule:** the rule gets the next index after your current highest one (at least `1`), so it runs **last**. Your first rule gets `1`.
+- **Updating a rule:** the rule keeps its current `OrderIndex`.
 
-Because of this, **we strongly recommend setting an explicit OrderIndex for all rules** to ensure predictable and consistent execution order.
+<Note>
+Rules managed by bunny.net (shown as read-only in the dashboard) keep `OrderIndex = 0`. They run after any rules with a negative index and before rules with a positive index. The dashboard always lists them first.
+</Note>
+
+<Note>
+Pull Zones with older rules still at `0` are numbered automatically, in the order the dashboard shows them, the next time a rule is added, edited or reordered.
+</Note>
 
 ## Short-Circuiting vs. Multi-Action Execution
 
 Edge rules process actions differently depending on the action type.
 
-Some actions follow a **short-circuiting model**, where **only the first matching action of that type is executed**, and further actions of that same type are ignored. This behavior applies when executing multiple actions of the same kind would cause conflicts or unintended side effects.
+Some actions follow a **short-circuiting model** 🛑, where **only the first matching action of that type is executed**, and further actions of that same type are ignored. This applies when executing multiple actions of the same kind would cause conflicts or unintended side effects.
 
-Other actions support **multi-action execution**, meaning **all matching actions of that type are processed**, in sequence. This is typical for additive behaviors like setting response headers or appending cookies, where multiple values can coexist.
-
-We will add either the 🛑(`short-circuiting model`) or 🔁(`multi-action execution`) icon to the action list below to indicate how each action is processed.
+Other actions support **multi-action execution** 🔁, meaning **all matching actions of that type are processed**, in order. For header actions, each rule sets its header: rules for different headers all apply, and when several rules set the **same** header, the last one (highest `OrderIndex`) wins.
 
 ### Example Behaviors
 
-If multiple rules modify the same request or response header, all matching actions will be executed, allowing cumulative changes.
+If multiple rules set different request or response headers, all matching actions are executed.
 
 If multiple rules attempt to rewrite the URL or redirect, only the first matching action is executed, and subsequent conflicting actions are skipped.
 
@@ -50,6 +56,14 @@ If a request matches both conditions:
 
 - The `Cache-Control` value will be `3600`, because `Override Browser Cache Time` is a 🛑 short-circuiting action and the first match (OrderIndex = 1) wins.
 - Both `SetResponseHeader` actions will execute, resulting in `hello` and `hello2` headers being added.
+
+### Precedence Between Action Types
+
+Short-circuiting applies within one action type. Some related action types also have a fixed precedence that does not depend on `OrderIndex`:
+
+- **Browser cache:** `RemoveBrowserCacheResponseHeader` overrides `OverrideBrowserCacheResponseHeader`, which overrides `OverrideBrowserCacheTime`, which overrides `OverrideCacheTimePublic`.
+- **Origin:** `OriginStorage` takes priority over `RunEdgeScript`, then `OriginMagicContainers`, then `OriginUrl`.
+- **Token authentication:** `EnableTokenAuthentication` wins over `DisableTokenAuthentication`.
 
 ## Edge Rule Execution Layers (Cache vs Origin)
 
@@ -79,12 +93,12 @@ The following Edge Rules are evaluated at the Cache Layer, meaning they run on e
 
 - `ForceSSL` (Enum Value: `0`) 🛑
 - `Redirect` (Enum Value: `1`) 🛑
-- `OverrideCacheTime` (Enum Value: `3`) 🛑 _Note: if set to`0` it will bypass edge cache, if we don't already have the content cached on our edge._
+- `OverrideCacheTime` (Enum Value: `3`) 🛑 _Note: if set to `0`, matching requests bypass the edge cache and go to origin. If the condition depends on the response (status code or response header), the response is not stored instead._
 - `BlockRequest` (Enum Value: `4`) 🛑
 - `SetResponseHeader` (Enum Value: `5`) 🔁
 - `ForceDownload` (Enum Value: `7`) 🛑
 - `DisableTokenAuthentication` (Enum Value: `8`) 🛑
-- `EnableTokenAuthentication` ( Enum Value: `9`) 🛑
+- `EnableTokenAuthentication` (Enum Value: `9`) 🛑
 - `OverrideCacheTimePublic` (Enum Value: `10`) 🛑
 - `IgnoreQueryString` (Enum Value: `11`) 🛑
 - `DisableOptimizer` (Enum Value: `12`) 🛑
@@ -117,8 +131,15 @@ These rules are not executed on cache hits, as no origin request is made.
 - `DisableWAF` (Enum Value: `23`) 🛑
 - `RetryOrigin` (Enum Value: `24`) 🛑
 - `DisableShieldChallenge` (Enum Value: `27`) 🛑
+- `DisableShield` (Enum Value: `28`) 🛑
 - `DisableShieldBotDetection` (Enum Value: `29`) 🛑
 - `BypassAwsS3Authentication` (Enum Value: `30`) 🛑
+- `DisableShieldAccessLists` (Enum Value: `31`) 🛑
+- `DisableShieldRateLimiting` (Enum Value: `32`) 🛑
+- `EnableRequestCoalescing` (Enum Value: `33`) 🛑
+- `DisableRequestCoalescing` (Enum Value: `34`) 🛑
+- `UseLoadBalancer` (Enum Value: `35`) 🛑
+- `ForceLoadBalancerStickySessionMode` (Enum Value: `36`) 🛑
 
 ## Setting the Execution Order
 
@@ -129,14 +150,19 @@ You can reorder your Edge Rules visually:
 1. Go to your **Pull Zone** > **Edge Rules** tab.
 2. Click "Reorder" badge at the top of the page.
 3. Drag rules to change their order.
-4. The order you set will automatically adjust the **OrderIndex** behind the scenes.
+4. The order you set will automatically adjust the **OrderIndex** behind the scenes. All your rules are renumbered in sequence by their position in the list.
+
+<Warning>
+Reordering in the dashboard replaces any negative `OrderIndex` values set through the API.
+</Warning>
 
 ### Method 2: API (Set OrderIndex Directly)
 
-If you manage rules programmatically via our API, you can set the execution order by adjusting the `OrderIndex` value when creating or updating an edge rule.
+If you manage rules programmatically via our API, set the execution order with the `OrderIndex` value when creating or updating an edge rule. Any non-zero integer is valid, including negative values. Keep each value unique within the Pull Zone. Send `0` or leave it out to append a new rule to the end, or to keep an existing rule's position on update.
 
 ## Best Practices
 
 - Plan rule priorities carefully, especially when multiple rules affect the same property or header.
+- Set an explicit `OrderIndex` when rule order matters, and leave gaps (e.g. `10`, `20`, `30`) so you can insert rules later without renumbering.
 - Keep related rules grouped and ordered for easier maintenance.
-- Use the dashboard for visual management and the API for bulk or automated updates.
+- Use either the dashboard or the API to manage order on a Pull Zone, not both, so a dashboard reorder doesn't overwrite indexes you set through the API.

@@ -20,28 +20,32 @@ Users typically see significant improvements:
 
 - **Global replication** across multiple regions
 - **Smart geographical load balancing** for optimal performance
-- **Multiple access methods** HTTP API, FTP, S3-compatible API, Dashboard
+- **Multiple access methods** S3-compatible API, HTTP API, FTP, Dashboard
 - **Tight CDN integration** for seamless content delivery
 
 <Columns cols={2}>
+
+<Card title="S3-Compatible API" href="/storage/s3" cta="Learn more">
+  The recommended way to upload and manage files. Use familiar S3 tools, libraries, and workflows.
+</Card>
 
 <Card title="Dashboard" href="/storage/dashboard" cta="Learn more">
   Manage files directly from the bunny.net dashboard with a user-friendly interface.
 </Card>
 
 <Card title="HTTP API" href="/storage/http" cta="Learn more">
-  The recommended way to upload and manage files. Best performance, stability, and security.
+  Upload and manage files with a simple REST API. Works with every storage zone.
 </Card>
 
 <Card title="FTP Access" href="/storage/ftp" cta="Learn more">
   Upload files using the FTP protocol for compatibility with existing software and workflows.
 </Card>
 
-<Card title="S3-Compatible API" href="/storage/s3" cta="Learn more">
-  Bunny Storage supports an S3-compatible API, allowing you to use familiar S3 tools, libraries, and workflows with your storage zones.
-</Card>
-
 </Columns>
+
+<Note>
+  S3 compatibility is in public preview and can only be enabled when you create a storage zone, in [supported regions](/storage/s3#regional-availability). Zones created without it, and zones in other regions, should keep using the [HTTP API](/storage/http).
+</Note>
 
 ## Guides
 

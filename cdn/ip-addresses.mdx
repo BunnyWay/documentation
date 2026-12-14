@@ -1,0 +1,57 @@
+---
+title: CDN Edge Server IP Addresses
+sidebarTitle: IP Addresses
+description: Get the IPv4 and IPv6 addresses of Bunny CDN edge servers to allowlist CDN traffic in your origin firewall, WAF, or ACLs.
+keywords: ["ip addresses", "ip ranges", "ip list", "edge server list", "edgeserverlist", "whitelist", "allowlist", "firewall", "acl", "origin", "ipv4", "ipv6"]
+---
+
+Bunny CDN edge servers connect to your origin from the IP addresses returned by the endpoints below. If your origin sits behind a firewall, a WAF, or an ACL, allow these addresses so the CDN can fetch your content.
+
+The lists change as we add servers and locations. Fetch them from the API on a schedule rather than copying them once.
+
+## Get the IP lists
+
+Each list is available as JSON or as plain text with one address per line. The endpoints are public and don't need an API key. Besides edge servers, the lists include the servers of features that also fetch from your origin, such as [Perma-Cache](/cdn/perma-cache).
+
+| List | JSON | Plain text |
+| ---- | ---- | ---------- |
+| IPv4 | `https://api.bunny.net/system/edgeserverlist` | `https://api.bunny.net/system/edgeserverlist/plain` |
+| IPv6 | `https://api.bunny.net/system/edgeserverlist/ipv6` | `https://api.bunny.net/system/edgeserverlist/ipv6/plain` |
+
+<RequestExample>
+
+```bash IPv4 (JSON)
+curl https://api.bunny.net/system/edgeserverlist
+```
+
+```bash IPv4 (plain text)
+curl https://api.bunny.net/system/edgeserverlist/plain
+```
+
+```bash IPv6 (JSON)
+curl https://api.bunny.net/system/edgeserverlist/ipv6
+```
+
+```bash IPv6 (plain text)
+curl https://api.bunny.net/system/edgeserverlist/ipv6/plain
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json application/json
+[
+  "89.187.188.227",
+  "89.187.188.228",
+  "89.187.162.249"
+]
+```
+
+```text text/plain
+89.187.188.227
+89.187.188.228
+89.187.162.249
+```
+
+</ResponseExample>

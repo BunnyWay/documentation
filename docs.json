@@ -151,7 +151,8 @@
                   "cdn/changelog",
                   "cdn/limits",
                   "cdn/connectivity",
-                  "cdn/ip-family-policy"
+                  "cdn/ip-family-policy",
+                  "cdn/ip-addresses"
                 ]
               },
               {
@@ -208,6 +209,7 @@
                     "group": "Security",
                     "pages": [
                       "cdn/security/ssl",
+                      "cdn/security/origin-tls",
                       "cdn/security/hotlink-protection",
                       "cdn/security/geographic-blocking",
                       {
@@ -684,8 +686,7 @@
                       "stream/player",
                       "stream/player-settings",
                       "stream/player-ui-language"
-                    ],
-                    "expanded": true
+                    ]
                   },
                   "stream/embedding",
                   "stream/playback-api",
@@ -769,8 +770,8 @@
                 "group": "Manage Files & Objects",
                 "pages": [
                   "storage/dashboard",
-                  "storage/http",
                   "storage/s3",
+                  "storage/http",
                   "storage/ftp",
                   {
                     "group": "SDKs",
