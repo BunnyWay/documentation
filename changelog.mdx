@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-14" tags={["Dashboard","(Improvement)"]}>
+  ## Create a Storage Zone and Pull Zone together
+
+  When you add a Storage Zone in the dashboard, turn on **Add a Pull Zone** to deliver its files through Bunny CDN straight away. Pick the Standard or High Volume tier and name the Pull Zone in the same form, with no separate setup step.
+
+  The CLI does the same with `bunny storage zones create --pull-zone`. Add `--domain` to attach a custom domain at the same time. [Learn more](/cli/commands/storage)
+</Update>
+
 <Update label="2026-12-11" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield emergency pre-disclosure rule for CVE-2026-105519
 
