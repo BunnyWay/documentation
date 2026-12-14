@@ -4,6 +4,16 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-14" tags={["Edge Scripting","(Improvement)"]}>
+  ## Connect a Storage Zone when you create an Edge Script
+
+  When you create an Edge Script in the dashboard, you can now create a new Storage Zone or pick an existing one. We add its access key as a secret, and its name, region, and hostname as variables, so the script can read and write files with the [Bunny Storage SDK](/storage/typescript-sdk) straight away.
+
+  This sits next to the Bunny Database option in the same flow, which adds a CRUD API script template when you create a new database. [Learn more](/scripting/secrets)
+
+  ![Connect a Storage Zone](/images/changelog/edge-scripting-add-storage-zone.png)
+</Update>
+
 <Update label="2026-12-11" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield emergency pre-disclosure rule for CVE-2026-105519
 
