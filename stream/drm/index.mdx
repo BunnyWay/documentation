@@ -13,10 +13,8 @@ Bunny Stream offers two distinct media content protection tiers: **MediaCage Bas
 | Clear key encryption | ✅ |  |
 | Secure key management |  | ✅ |
 | Download protection | ✅ | ✅ |
-| Screen grab protection |  | ✅ |
+| [Screen capture protection](#custom-css-and-screen-capture) |  | On supported devices and browsers |
 | Custom player support |  | ✅ |
-
-\*_Screen Grab Protection is not available on Widevine clients with L3 level of security. For a deeper understanding, refer to [Widevine DRM Security Levels](/stream/widevine-security-levels)._
 
 ## MediaCage Basic DRM
 
@@ -30,7 +28,7 @@ Bunny Stream offers two distinct media content protection tiers: **MediaCage Bas
 
 **MediaCage Basic DRM** is suitable for scenarios where basic content protection is required. It is an innovative solution for users seeking entry-level security measures for their digital content.
 
-For premium, industry or pay-per view video applications and platforms we recommend Mediacage Enterprise DRM for full protection.
+For premium or pay-per-view video, we recommend MediaCage Enterprise DRM.
 
 ## MediaCage Enterprise DRM
 
@@ -49,7 +47,7 @@ In comparison to our MediaCage Basic DRM, the MediaCage Enterprise DRM protects 
 - **Automatic encryption during packaging**: Content is automatically protected during the transcoding process.
 - **Advanced encryption technologies**: Utilizes FairPlay (Apple) and Widevine (Google) for superior content encryption.
 - **Hardware-based key exchange**: Ensures secure content key is not exposed on client devices.
-- **Screen grab protection**: Prevents screenshots and screen recordings, so that content cannot be copied. Bear in mind that Screen Grab Protection is not available on Widevine clients with L3 level of security. For a deeper understanding, refer to [Widevine DRM Security Levels](/stream/widevine-security-levels).
+- **Screen capture protection** can hide video in screenshots and screen recordings. If you style the player, [test your embed with and without rounded corners](#custom-css-and-screen-capture).
 - **Premium content licensing**: Ensures that a valid play license is issued only to authenticated clients that meet protection level requirements.
 - **Adherence to industry standards**: Meets advanced industry standards for digital content protection. Tailored for Enterprise Security: Specifically designed to address the security needs of enterprise-level users.
 - **Multi-key DRM**: Multi-key DRM licensing is implemented on a per-playback-device basis, allowing multiple licenses to be issued for a single piece of video content. For example, a single playback device may receive multiple separate licenses. One for the video stream, 2 for the accompanying translated stereo audio tracks and these licenses may then renew due to total video duration; resulting in 6 DRM licenses being issued and billed for one video playback.
@@ -66,6 +64,24 @@ In comparison to our MediaCage Basic DRM, the MediaCage Enterprise DRM protects 
 | Safari |  | ✅ |
 | Android | ✅ |  |
 | iOS |  | ✅ |
+
+### Custom CSS and screen capture
+
+If you see protected video in a screenshot or screen recording, check your embed for **rounded corners**. In some browsers, rounding the corners can disrupt hardware-accelerated playback and make the video visible in recordings. Your CSS doesn't change video encryption or license checks.
+
+<AccordionGroup>
+  <Accordion title="Test your embed with and without rounded corners">
+    1. Play the protected video on your page. Take a screenshot and make a short screen recording.
+    2. In your browser's developer tools, disable `border-radius` on the iframe and repeat both tests.
+    3. Check the iframe's parent elements. On each parent that combines `border-radius` with `overflow: hidden`, disable `border-radius` and test again.
+
+    If the video area turns black in the capture, restore the last rule you disabled and check whether the video reappears. Ignore the player controls and captions, which may remain visible in both captures.
+  </Accordion>
+</AccordionGroup>
+
+Viewers on [Widevine L3](/stream/widevine-security-levels) may capture video even without custom CSS, depending on their browser and hardware acceleration settings.
+
+You can [limit L3 playback to SD](/stream/widevine-l3) to keep HD video out of those recordings.
 
 ### FairPlay streaming
 
@@ -130,9 +146,3 @@ To illustrate, if 10,000 users each watch 15 HD videos in a month, this results 
 **Example:**
 
 (20,000 x 0.005) \+ (80,000 x 0.004) \+ (50,000 x 0.003) = 100 \+ 320 \+ 150 = \$570 + \$99 base fee = **\$669**
-
-<Info>
-  Customizing or modifying the Bunny Player does not weaken core DRM protection. Encryption, key exchange, and download prevention are enforced by our back-end and the underlying DRM (Widevine/FairPlay) regardless of the player used.
-
-  **Screen capture (screenshots/screen recording) cannot be fully prevented on lower-security devices** e.g. Widevine L3. As is standard across the industry, DRM limits these devices to a lower resolution (480p), so any capture is capped at SD quality if set by the User. Available security levels are determined by the client and User, which is outside of Bunny's control. See [Widevine DRM Security Levels](/stream/widevine-security-levels).
-</Info>
