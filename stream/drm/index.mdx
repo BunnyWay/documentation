@@ -47,7 +47,7 @@ In comparison to our MediaCage Basic DRM, the MediaCage Enterprise DRM protects 
 - **Automatic encryption during packaging**: Content is automatically protected during the transcoding process.
 - **Advanced encryption technologies**: Utilizes FairPlay (Apple) and Widevine (Google) for superior content encryption.
 - **Hardware-based key exchange**: Ensures secure content key is not exposed on client devices.
-- **Screen capture protection** can hide video in screenshots and screen recordings. If you style the player, [test your embed with and without rounded corners](#custom-css-and-screen-capture).
+- **Screen capture protection** can hide video in screenshots and screen recordings. If you style the player, [check how your CSS affects screen capture](#custom-css-and-screen-capture).
 - **Premium content licensing**: Ensures that a valid play license is issued only to authenticated clients that meet protection level requirements.
 - **Adherence to industry standards**: Meets advanced industry standards for digital content protection. Tailored for Enterprise Security: Specifically designed to address the security needs of enterprise-level users.
 - **Multi-key DRM**: Multi-key DRM licensing is implemented on a per-playback-device basis, allowing multiple licenses to be issued for a single piece of video content. For example, a single playback device may receive multiple separate licenses. One for the video stream, 2 for the accompanying translated stereo audio tracks and these licenses may then renew due to total video duration; resulting in 6 DRM licenses being issued and billed for one video playback.
@@ -67,15 +67,24 @@ In comparison to our MediaCage Basic DRM, the MediaCage Enterprise DRM protects 
 
 ### Custom CSS and screen capture
 
-If you see protected video in a screenshot or screen recording, check your embed for **rounded corners**. In some browsers, rounding the corners can disrupt hardware-accelerated playback and make the video visible in recordings. Your CSS doesn't change video encryption or license checks.
+Some CSS effects can interfere with hardware-accelerated playback and leave protected video visible in screenshots or screen recordings. Your CSS doesn't change video encryption or license checks.
+
+If you can capture the video, try the same iframe on a page without custom styles. Use the same device and browser. If the video area appears black in captures of the unstyled embed, check these rules on your original page.
+
+| CSS property | Where to look |
+| --- | --- |
+| `border-radius` | Check the iframe and any parent that clips the player with `overflow: hidden`. |
+| `filter` | Look for effects such as `blur()` on the video, iframe, or a parent element. |
+| `backdrop-filter` | Check overlays that cover part of the video, such as a translucent toolbar with a blurred background. |
+| `transform` | In Firefox on macOS, check the video, iframe, and parent elements, including wrappers you position with `transform`. |
 
 <AccordionGroup>
-  <Accordion title="Test your embed with and without rounded corners">
-    1. Play the protected video on your page. Take a screenshot and make a short screen recording.
-    2. In your browser's developer tools, disable `border-radius` on the iframe and repeat both tests.
-    3. Check the iframe's parent elements. On each parent that combines `border-radius` with `overflow: hidden`, disable `border-radius` and test again.
+  <Accordion title="Find the CSS rule that affects your embed">
+    1. Match the player size on both pages. Keep the browser's hardware acceleration setting unchanged.
+    2. In your browser's developer tools, disable one rule on the styled embed. Take a screenshot and make a short recording. Restore the rule before you try the next one.
+    3. If the video area turns black with a rule disabled, check whether the video reappears in a new capture after you restore it. Controls and captions may remain visible in both captures.
 
-    If the video area turns black in the capture, restore the last rule you disabled and check whether the video reappears. Ignore the player controls and captions, which may remain visible in both captures.
+    If you use `aspect-ratio` on the iframe or percentage-based `padding-top` on a parent to size the player, try fixed dimensions that match the current player size. Keep your [responsive layout](/stream/embedding) if both versions give the same result.
   </Accordion>
 </AccordionGroup>
 
