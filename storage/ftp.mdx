@@ -6,12 +6,54 @@ description: "Upload and manage files using FTP for compatibility with existing 
 Bunny Storage supports FTP access for easy file management using familiar FTP clients and workflows. This provides compatibility with most software and programming languages.
 
 <Warning>
-  The FTP protocol is outdated and not as secure as newer protocols like HTTP. It may be vulnerable to Man-In-The-Middle attacks. We recommend using FTP only when other upload options are not available. Use the [S3-compatible API](/storage/s3) or the [HTTP API](/storage/http) instead.
+  FTP is unencrypted. Your FTP password is your storage zone password, which also authenticates the [HTTP API](/storage/http), so anyone who intercepts it can manage every file in the zone. Use FTP only when other upload options are not available. Use the [S3-compatible API](/storage/s3) or the [HTTP API](/storage/http) instead.
 </Warning>
+
+## Enable or disable FTP
+
+FTP is off by default for new storage zones. Existing storage zones keep their current setting. While FTP is off, FTP clients can't connect to the zone, and the **FTP** connection details are hidden from the zone's access page.
+
+<Tabs>
+  <Tab title="Dashboard">
+    To turn FTP on:
+
+    <Steps>
+      <Step title="Open the zone's settings">
+        In the dashboard, go to **Storage**, select your storage zone, and click **Settings**.
+      </Step>
+      <Step title="Turn on FTP access">
+        On the **FTP** tab, turn on the **FTP access** switch.
+      </Step>
+      <Step title="Confirm the warning">
+        Read the security warning and click **Enable FTP**. Click **Cancel** to leave FTP off.
+      </Step>
+    </Steps>
+
+    To turn FTP off, turn off the **FTP access** switch. The change is saved straight away, without a confirmation.
+  </Tab>
+  <Tab title="API">
+    Send `FtpEnabled` to the [Update Storage Zone](/api-reference/core/storage-zone/update-storage-zone) endpoint with your [account API key](/api-reference/authentication). Set it to `true` to turn FTP on, or `false` to turn it off:
+
+    ```bash
+    curl -X POST https://api.bunny.net/storagezone/{id} \
+      -H "AccessKey: your-api-key" \
+      -H "Content-Type: application/json" \
+      -d '{"FtpEnabled": true}'
+    ```
+
+    A successful update returns `204 No Content`. Fields you leave out keep their current values.
+
+    To enable FTP when you create a zone, include `"FtpEnabled": true` in the [Add Storage Zone](/api-reference/core/storage-zone/add-storage-zone) request. If you leave it out, FTP is off.
+
+    To check a zone's current setting, read `FtpEnabled` from [Get Storage Zone](/api-reference/core/storage-zone/get-storage-zone).
+  </Tab>
+</Tabs>
+
+SFTP access is controlled separately, with the `SftpEnabled` field on the same endpoints. It is also off by default for new zones.
 
 ## Connection settings
 
-Find your exact connection details in the **Access** tab of your storage zone and select **FTP**. Standard settings:
+Once FTP is enabled, find your exact connection details in the **Access** tab of your storage zone and select **FTP**. Standard settings:
 
 | Setting | Value |
 | --- | --- |
@@ -58,6 +100,10 @@ This error occurs when using an invalid port. Verify you are connecting via port
 **331 Username ok, need password**
 
 Your connection password is incorrect. Check your password in the **FTP & API Access** tab of your storage zone.
+
+**Can't connect to a zone that worked before**
+
+Check that FTP is still enabled for the zone. When FTP is off, FTP clients can't connect. See [Enable or disable FTP](#enable-or-disable-ftp).
 
 **Connection timeout**
 
