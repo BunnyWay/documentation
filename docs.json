@@ -771,6 +771,7 @@
                 "pages": [
                   "storage/dashboard",
                   "storage/s3",
+                  "storage/cli",
                   "storage/http",
                   "storage/ftp",
                   {
@@ -787,6 +788,12 @@
               {
                 "group": "Guides",
                 "pages": [
+                  "storage/guides/serve-private-files",
+                  "storage/guides/accept-user-uploads",
+                  "storage/guides/serve-and-transform-images",
+                  "storage/guides/host-large-downloads",
+                  "storage/guides/migrate-from-s3",
+                  "storage/guides/back-up-and-sync-with-rclone",
                   {
                     "group": "Static Site Hosting",
                     "pages": [
