@@ -1,142 +1,252 @@
 ---
 title: bunny storage
 sidebarTitle: storage
-description: "Manage Storage zones and files from the command line."
+description: "Create and manage Bunny Storage zones, upload and download files, and print connection details from the command line."
 ---
 
-`bunny storage` manages [Bunny Storage](/storage) through two resource groups:
-
-- **`bunny storage zones`** manages the zone itself: creation, settings, credentials, and custom domains.
-- **`bunny storage files`** lists, uploads, downloads, and deletes files within a zone.
-
-The `[zone]` argument accepts either the zone's name or its numeric ID. Omit it and the CLI uses the zone linked with `bunny storage link`, or prompts you to pick one. `files` commands take the zone through `--zone` / `-z` instead.
-
-`zones` aliases to `zone`; `files` aliases to `file`.
-
-## Linking a directory
-
-Link the current directory to a zone so later commands don't need the zone name.
+`bunny storage` manages [Bunny Storage](/storage) from your terminal. The `zones` commands create and configure storage zones with your account API key. The `files` commands upload, download, list, and remove files inside a zone with the zone's own password, which the CLI looks up for you.
 
 ```bash
-bunny storage link            # pick a zone interactively
-bunny storage link my-zone    # link by name or ID
-bunny storage unlink          # remove .bunny/storage.json
+# Create a zone with S3, a pull zone, and credentials in .env
+bunny storage zones create my-zone --region DE --s3 --pull-zone \
+  --connection s3 --save-env --link
+
+# Upload a file and check it landed
+bunny storage files upload ./dist/app.js --to assets/
+bunny storage files list assets/
 ```
 
-## Zones
+`zones` aliases to `zone`, and `files` aliases to `file`.
+
+## Zone resolution
+
+`zones` commands take the zone as an optional `[zone]` argument. `files` commands take it as `--zone` (`-z`), because their argument is the file path. Both accept the zone name or its ID. When you leave the zone out, the CLI uses:
+
+1. The zone you passed
+2. `.bunny/storage.json`, written by `bunny storage link`
+3. An interactive picker, which offers to link the directory to the zone you pick
+
+With `--output json`, `--force`, or no terminal attached, the CLI skips the picker. Pass a zone or link the directory in scripts and CI.
+
+---
+
+## `bunny storage zones list`
+
+List your storage zones with their name, ID, main region, tier, and S3 support.
 
 ```bash
-# Lifecycle
 bunny storage zones list
-bunny storage zones create                                  # interactive wizard
-bunny storage zones create my-zone --region DE
+bunny storage zones list --output json
+```
+
+## `bunny storage zones create`
+
+Create a storage zone. Run it without flags to be prompted for the name, tier, region, and S3 support.
+
+```bash
+# Interactive
+bunny storage zones create
+
+# Standard tier in Frankfurt, replicated to Los Angeles and Singapore
+bunny storage zones create my-zone --region DE --replication LA,SG
+
+# Edge (SSD) tier with S3 compatibility
+bunny storage zones create my-zone --tier ssd --s3
+
+# Also create a pull zone and add a custom domain to it
+bunny storage zones create my-zone --region DE --domain cdn.example.com
+```
+
+| Flag               | Description                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `--region`         | Main region code, such as `DE`, `NY`, `LA`, or `SG`. Run `bunny storage regions` for the list |
+| `--replication`    | Replication region codes, comma-separated or repeated                                |
+| `--tier`           | `hdd` for [Standard](/storage/storage-tiers#standard-hdd-tier) or `ssd` for [Edge](/storage/storage-tiers#edge-ssd-tier) |
+| `--s3`             | Turn on the [S3-compatible API](/storage/s3)                                         |
+| `--pull-zone`      | Also create a pull zone with this storage zone as its origin                         |
+| `--pull-zone-name` | Name for that pull zone. Defaults to the storage zone name                           |
+| `--domain`         | Custom domain for the pull zone. Implies `--pull-zone`                               |
+| `--link`           | Link this directory to the new zone. `--no-link` skips the prompt                    |
+| `--connection`     | Print connection details for `http`, `ftp`, or `s3`                                  |
+| `--format`         | Print client config: `sdk`, `rclone`, `aws`, `s3cmd`, or `env`                       |
+| `--save-env`       | Write the connection details to `.env`. Needs `--connection`                         |
+| `--force`          | Skip prompts and use the flag values only                                            |
+
+<Note>
+  The tier, the main region, and S3 compatibility are set when you create the zone. Edge (SSD) zones always use `DE` as their main region.
+</Note>
+
+## `bunny storage zones show`
+
+Show a zone's settings, tier, S3 support, and S3 endpoint.
+
+```bash
 bunny storage zones show my-zone
-bunny storage zones delete my-zone
+bunny storage zones show                     # linked zone
+bunny storage zones show my-zone --output json
+```
 
-# Replication and tiers
-bunny storage zones create my-zone --region NY --replication LA,SG
-bunny storage zones create my-zone --tier ssd --s3          # Edge (SSD) zone with S3 access
+## `bunny storage zones update`
 
-# Serve the zone over the web with a pull zone and custom domain
-bunny storage zones create my-zone --pull-zone
-bunny storage zones create my-zone --domain cdn.example.com
+Change a zone's settings. Run it with just the zone to edit them interactively.
 
-# Settings
-bunny storage zones update my-zone                          # edit interactively
+```bash
+bunny storage zones update my-zone
 bunny storage zones update my-zone --custom-404-path /404.html
-bunny storage zones update my-zone --replication LA,SG
+bunny storage zones update my-zone --replication SG
 ```
 
-List the regions a zone can use with `bunny storage regions`. Filter with `--tier hdd|ssd` and `--s3`. See [Storage tiers](/storage/storage-tiers) and [Replication](/storage/replication) for what each option means.
+| Flag                    | Description                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| `--custom-404-path`     | Path to the file returned for missing files                  |
+| `--rewrite-404-to-200`  | Rewrite 404 responses to 200 for extensionless URLs          |
+| `--replication`         | Replication region codes to add, comma-separated or repeated |
+| `--force`               | Skip prompts and confirmations                               |
 
-### Credentials
+Replication regions can only be added. The CLI confirms before adding one.
 
-`zones credentials` prints connection details for the [HTTP API](/storage/http), [FTP](/storage/ftp), or [S3](/storage/s3). Secrets are masked unless you pass `--show-secret`.
+## `bunny storage zones delete`
+
+Delete a zone and every file in it. The CLI asks you to confirm, then to type the zone name.
 
 ```bash
-# Pick a connection type and show its credentials
+bunny storage zones delete my-zone
+bunny storage zones delete my-zone --force   # skip both confirmations
+```
+
+## `bunny storage zones credentials`
+
+Print a zone's connection details for the [HTTP API](/storage/http), [FTP](/storage/ftp), or [S3](/storage/s3), or write them as config for another tool. `creds` is an alias.
+
+```bash
+# Pick a protocol, with the password masked
 bunny storage zones credentials my-zone
-bunny storage zones creds my-zone --connection ftp --show-secret
 
-# Ready-to-use client config
-bunny storage zones credentials my-zone --format sdk
-bunny storage zones credentials my-zone --format rclone >> ~/.config/rclone/rclone.conf
-eval "$(bunny storage zones credentials my-zone --format env)"
-
-# Save the connection variables to .env
+# Save the HTTP API details to .env
 bunny storage zones credentials my-zone --connection http --save-env
+
+# Add the zone to rclone
+bunny storage zones credentials my-zone --format rclone >> ~/.config/rclone/rclone.conf
+
+# Export S3 variables into the current shell
+set -a; eval "$(bunny storage zones credentials my-zone --format env)"; set +a
 ```
 
-`--format` accepts `sdk`, `rclone`, `aws`, `s3cmd`, and `env`.
+| Flag            | Description                                                                 |
+| --------------- | --------------------------------------------------------------------------- |
+| `--connection`  | `http`, `ftp`, or `s3`. Prompts when omitted                                |
+| `--format`      | `sdk` (HTTP API), or `rclone`, `aws`, `s3cmd`, and `env` (S3)               |
+| `--read-only`   | Use the zone's read-only password                                           |
+| `--show-secret` | Show the password in table and JSON output                                  |
+| `--save-env`    | Write the details to `.env`                                                 |
 
-### Custom domains
+`--save-env` writes `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_PASSWORD`, and `BUNNY_STORAGE_REGION` for HTTP and FTP. For S3 it writes `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL`, and `AWS_REGION`.
 
-Manage custom domains on the zone's pull zone. SSL is not requested by default. A free certificate can only be issued once your DNS points at bunny.net.
+## `bunny storage zones domains`
+
+Manage custom domains on the zone's pull zone.
 
 ```bash
-bunny storage zones domains add cdn.example.com              # add, no SSL
-bunny storage zones domains add cdn.example.com --ssl        # add and issue SSL now
-bunny storage zones domains add cdn.example.com --wait       # wait for DNS, then issue SSL
-bunny storage zones domains ssl cdn.example.com              # issue SSL later
-bunny storage zones domains list
-bunny storage zones domains remove cdn.example.com
+bunny storage zones domains list my-zone
+bunny storage zones domains add cdn.example.com my-zone          # add, no SSL
+bunny storage zones domains add cdn.example.com my-zone --ssl    # add and issue SSL now
+bunny storage zones domains add cdn.example.com my-zone --wait   # wait for DNS, then issue SSL
+bunny storage zones domains ssl cdn.example.com my-zone          # issue SSL later
+bunny storage zones domains remove cdn.example.com my-zone
 ```
 
-HTTP is redirected to HTTPS when SSL is issued. Pass `--no-force-ssl` to keep plain HTTP. If the zone has more than one pull zone, pass `--pull-zone <id>`.
+`add` prints the DNS record to create. SSL isn't requested by default, because a free certificate can only be issued once your DNS points at bunny.net. Request one with `--ssl`, `--wait`, or `ssl` once the record resolves. If the zone has several pull zones, choose one with `--pull-zone <id>`.
 
-## Files
+| Flag                             | Description                                                  |
+| -------------------------------- | ------------------------------------------------------------ |
+| `--ssl`                          | Issue a free SSL certificate now. DNS must point at bunny.net |
+| `--wait`                         | Wait up to 10 minutes for DNS, then issue SSL                |
+| `--force-ssl`, `--no-force-ssl`  | Redirect HTTP to HTTPS once SSL is issued. On by default     |
+| `--pull-zone`                    | Pull zone ID, needed if the zone has more than one           |
 
-`files` commands use the linked zone unless you pass `--zone`.
+---
+
+## `bunny storage files list`
+
+List the files in a directory. Paths are relative to the zone root. `ls` is an alias.
 
 ```bash
-# List
-bunny storage files list
-bunny storage files list images/
-bunny storage files ls --zone my-zone
+bunny storage files list --zone my-zone
+bunny storage files list images/             # linked zone
+```
 
-# Upload (a trailing slash on --to uploads into that directory)
-bunny storage files upload ./photo.png
+## `bunny storage files upload`
+
+Upload a local file.
+
+```bash
 bunny storage files upload ./photo.png --to images/
-bunny storage files upload ./photo.png --to images/hero.png --checksum
+bunny storage files upload ./photo.png --to images/photo.png --checksum --content-type image/png
+```
 
-# Download
+| Flag             | Description                                                     |
+| ---------------- | --------------------------------------------------------------- |
+| `--zone`, `-z`   | Zone name or ID. Defaults to the linked zone                    |
+| `--to`           | Remote path. End it with `/` to upload into that directory      |
+| `--checksum`     | Send a SHA256 checksum so storage verifies the upload           |
+| `--content-type` | Content type to store the file with                             |
+
+## `bunny storage files download`
+
+Download a file.
+
+```bash
 bunny storage files download images/photo.png
 bunny storage files download images/photo.png --out ./local.png
+```
 
-# Delete a file or directory
+## `bunny storage files remove`
+
+Delete a file, or a directory and everything in it when the path ends with `/`. `rm` is an alias.
+
+```bash
 bunny storage files remove images/photo.png
-bunny storage files rm images/ --force
+bunny storage files remove images/ --force
 ```
 
 <Warning>
   `bunny storage files remove /` deletes every file in the zone.
 </Warning>
 
-## Flags
+---
 
-| Flag | Commands | Description |
-| --- | --- | --- |
-| `--region` | `zones create` | Main storage region code, such as `DE`, `NY`, `LA`, or `SG` |
-| `--tier` | `zones create`, `regions` | `hdd` (Standard) or `ssd` (Edge) |
-| `--s3` | `zones create`, `regions` | Enable S3-compatible API access, or list regions that support it |
-| `--replication` | `zones create`, `zones update` | Replication region codes (comma-separated or repeated) |
-| `--pull-zone`, `--pull-zone-name` | `zones create` | Create a pull zone to serve the zone, and optionally name it |
-| `--domain` | `zones create` | Custom domain to add to the pull zone (implies `--pull-zone`) |
-| `--link`, `--no-link` | `zones create` | Link this directory to the new zone, or skip without prompting |
-| `--connection` | `zones create`, `zones credentials` | Connection type: `http`, `ftp`, or `s3` |
-| `--format` | `zones create`, `zones credentials` | Emit client config: `sdk`, `rclone`, `aws`, `s3cmd`, or `env` |
-| `--save-env` | `zones create`, `zones credentials` | Save the connection details to `.env` |
-| `--read-only` | `zones credentials` | Use the zone's read-only password as the secret |
-| `--show-secret` | `zones credentials` | Reveal the secret (masked by default) |
-| `--custom-404-path` | `zones update` | Path to the file returned for missing files |
-| `--rewrite-404-to-200` | `zones update` | Rewrite 404 responses to 200 for extensionless URLs |
-| `--ssl` | `zones domains add` | Issue a free SSL certificate now (DNS must point at bunny.net) |
-| `--wait` | `zones domains add` | Wait up to 10 minutes for DNS, then issue SSL |
-| `--force-ssl`, `--no-force-ssl` | `zones domains add`, `zones domains ssl` | Redirect HTTP to HTTPS (default: on) |
-| `--pull-zone` | `zones domains *` | Pull zone ID, required if the zone has more than one |
-| `--zone`, `-z` | `files *` | Storage zone name or ID (defaults to the linked zone) |
-| `--to` | `files upload` | Remote path (prompts if omitted) |
-| `--content-type` | `files upload` | Override the stored content type |
-| `--checksum` | `files upload` | Send a SHA256 checksum so the server verifies the upload |
-| `--out` | `files download` | Local destination path (defaults to the file name) |
-| `--force`, `-f` | `zones create`, `zones update`, `zones delete`, `zones domains remove`, `files remove`, `unlink` | Skip prompts and confirmations |
+## `bunny storage link`
+
+Link the current directory to a zone by writing `.bunny/storage.json`. Commands run in the directory then use that zone.
+
+```bash
+bunny storage link my-zone
+bunny storage link                           # pick from a list
+```
+
+## `bunny storage unlink`
+
+Remove `.bunny/storage.json`.
+
+```bash
+bunny storage unlink
+bunny storage unlink --force
+```
+
+## `bunny storage regions`
+
+List the region codes for `--region` and `--replication`.
+
+```bash
+bunny storage regions
+bunny storage regions --tier ssd
+bunny storage regions --s3
+```
+
+## `bunny storage docs`
+
+Open the Bunny Storage docs in your browser.
+
+```bash
+bunny storage docs
+```
