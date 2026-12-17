@@ -5,9 +5,9 @@ rss: true
 ---
 
 <Update label="2026-12-17" tags={["Storage","(New)"]}>
-  ## Turn FTP access on or off for each Storage Zone
+  ## FTP disabled for new Storage Zones
 
-  You can now turn FTP on or off for each Storage Zone, with the **FTP access** switch on the zone's **Settings** > **FTP** tab or the `FtpEnabled` field in the Storage Zone API. FTP is off by default for new zones, and existing zones keep their current setting. While FTP is off, FTP clients can't connect to the zone.
+  To strengthen the default security of your storage, FTP access will be disabled by default on all newly created Storage Zones. FTP sends credentials and data unencrypted, so we recommend using the S3 API. You can now turn FTP on or off for each Storage Zone, with the **FTP access** switch on the zone's **Settings** > **FTP** tab or the `FtpEnabled` field in the Storage Zone API. FTP is off by default for new zones, and existing zones keep their current setting. While FTP is off, FTP clients can't connect to the zone.
 
   FTP is unencrypted, and the FTP password is the storage zone password, which also authenticates the HTTP API. Leave FTP off unless you need it. SFTP has its own `SftpEnabled` field. [Learn more](/storage/ftp#enable-or-disable-ftp)
 </Update>
