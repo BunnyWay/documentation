@@ -110,22 +110,33 @@ This usage-based model allows for significant flexibility and control over your 
 
 #### What counts as a DRM-license?
 
-A DRM license is issued each time a user initiates playback of a video that requires a DRM (Digital Rights Management) license for decryption. Our system is designed to count licenses in a manner that ensures fairness and cost-effectiveness:
+A DRM license is issued each time a player asks the license server for the keys it needs to decrypt a video. Every license that is issued is billed, whatever resolution the viewer watches. SD playback and audio tracks are billed the same way as HD.
 
-- Multi-key DRM licensing is implemented on a per-playback-device basis, allowing multiple licenses to be issued for a single piece of video content per playback device. The video and audio tracks can be issued a separate license.
-- Each unique VoD (Video on Demand) content playback on a device counts as one DRM license.
-- SD videos or audio only streams do not incur DRM license fees.
+How many licenses a playback uses depends on the DRM system the device uses:
+
+- **Widevine** (Chrome, Firefox, Edge, Android, Android TV, most smart TVs): one license usually carries the keys for audio and for every video quality the library allows. Switching between SD and HD during a playback does not issue another license.
+- **FairPlay** (Safari on macOS, iOS, iPadOS, tvOS): audio and each video quality (SD, HD, 4K) are encrypted with their own key, and each key is a separate license. The player asks for a key when it first plays that quality.
+
+A player can also ask for a new license when a license expires during a long video, or when the viewer restarts playback, reloads the page, or switches device or browser.
 
 **Examples:**
 
-- **Multiple browser playback**: If a user plays back a video in HD and then restarts the VoD session in a different browser, that could count as 4 licenses.
-- **Playlist viewing**: Watching a playlist with 5 HD VoD videos results in 5 DRM licenses, one for each video.
-- **Resolution upgrade**: A video played in UHD typically incurs 2 DRM license requests if the player initially starts in SD or HD before switching to UHD.
-- **SD resolution**: Watching a video in SD resolution does not count towards DRM license usage.
+- **Widevine playback**: A viewer in Chrome watches a video with 240p, 360p, 480p and 720p renditions. This uses 1 license, whether the player stays at 480p or switches to 720p.
+- **FairPlay playback**: The same video in Safari starts at 480p and then switches to 720p. This uses 3 licenses: one for audio, one for SD and one for HD. If the player stays at 480p, it uses 2.
+- **Multiple browser playback**: If a viewer plays a video in Chrome and then restarts it in a different browser, each browser gets its own licenses.
+- **Playlist viewing**: Watching a playlist of 5 videos in Chrome uses 5 licenses, one for each video.
+
+#### What counts as SD?
+
+The packager labels each rendition SD, HD or 4K by its number of pixels, not by its name. A rendition counts as SD when it has at most 442,368 pixels (768×576). The label decides which key the rendition uses, and which devices can play it when [SD only for L3](/stream/widevine-l3) is turned on.
+
+- 240p, 360p and 480p renditions are SD in 16:9, 4:3 and vertical videos. For example, 854×480 is 409,920 pixels.
+- A very wide 480p rendition counts as HD. For example, a 2.39:1 video at 1148×480 is 551,040 pixels.
+- 720p and higher renditions are always HD or 4K.
 
 #### Monthly cost calculation example
 
-To illustrate, if 10,000 users each watch 15 HD videos in a month, this results in 150,000 DRM licenses. Applying the tiered pricing model, the cost for 150,000 licenses amounts to \$669.
+To illustrate, if 10,000 users each watch 15 videos in Chrome in a month, this results in 150,000 DRM licenses. Applying the tiered pricing model, the cost for 150,000 licenses amounts to \$669.
 
 **Example:**
 
@@ -134,5 +145,5 @@ To illustrate, if 10,000 users each watch 15 HD videos in a month, this results 
 <Info>
   Customizing or modifying the Bunny Player does not weaken core DRM protection. Encryption, key exchange, and download prevention are enforced by our back-end and the underlying DRM (Widevine/FairPlay) regardless of the player used.
 
-  **Screen capture (screenshots/screen recording) cannot be fully prevented on lower-security devices** e.g. Widevine L3. As is standard across the industry, DRM limits these devices to a lower resolution (480p), so any capture is capped at SD quality if set by the User. Available security levels are determined by the client and User, which is outside of Bunny's control. See [Widevine DRM Security Levels](/stream/widevine-security-levels).
+  **Screen capture (screenshots/screen recording) cannot be fully prevented on lower-security devices** e.g. Widevine L3. As is standard across the industry, DRM limits these devices to a lower resolution (480p), so any capture is capped at SD quality if set by the User. With [SD only for L3](/stream/widevine-l3) turned on, SD renditions can be decrypted in software on every device, including L1 devices, so screenshots and screen recordings of SD playback may not come out black. To keep SD playback on the hardware-protected path, set a minimum Widevine security level of L1 instead. Available security levels are determined by the client and User, which is outside of Bunny's control. See [Widevine DRM Security Levels](/stream/widevine-security-levels).
 </Info>
