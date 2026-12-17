@@ -1,0 +1,45 @@
+---
+title: Configure a Product Addon in WHMCS
+sidebarTitle: WHMCS Product Addon
+---
+
+<Steps>
+    <Step title="Navigate to System Settings > Product Addons">
+    </Step>
+
+    <Step title="Click Add New Addon">
+    </Step>
+
+    <Step title="Fill the form">
+        Fill the form with the following options:
+
+        | Field | Value |
+        |---|---|
+        | Addon Type | `Independent Product` |
+        | Name | `Bunny Optimizer` or `Bunny Shield Advanced` |
+        | Module | `bunny.net` |
+
+        ![WHMCS Product Addon form](/images/integrations/cpanel/whmcs-addon-add.png)
+
+        Then click `Continue »`.
+    </Step>
+
+    <Step title="Navigate to the `Module Settings` tab">
+    </Step>
+
+    <Step title="Configure the bunny.net Product">
+        Under `bunny.net Product`, select either `Optimizer` or `Shield Advanced`
+
+        ![WHMCS Product Addon form](/images/integrations/cpanel/whmcs-addon-settings.png)
+
+        <Info>
+            The bunny.net WHMCS module supports automatic provisioning
+        </Info>
+    </Step>
+
+    <Step title="Click `Save Changes`">
+        <Warning>
+            Don't forget to make the addon available to your customers.
+        </Warning>
+    </Step>
+</Steps>

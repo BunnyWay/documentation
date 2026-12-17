@@ -1,0 +1,28 @@
+---
+title: Changelog
+description: "Changes to the bunny.net cPanel plugin"
+---
+
+## 0.4.0 - 2026-12-14
+
+### Packages no longer configure Bunny Optimizer and Shield
+
+![WHM Package editor](/images/integrations/cpanel/changelog/0.4.0-1.png)
+
+The **Bunny Optimizer** and **Bunny Shield** Package Extension options were removed.
+
+Previously, accounts with those fields set to `true` could enable Bunny Optimizer or Bunny Shield without any restrictions. Now, there is an addon system: users will have to purchase a separate addon for each of those products. It is possible to purchase an addon multiple times, to enable them in multiple domains. Users will see an upsell callout when they don't have enough addons purchased to enable the feature.
+
+<Warning>
+    If you have users using Bunny Optimizer, you'll have to manually provision them those addons. This can be done using the [modifyacct WHM API](https://api.docs.cpanel.net/specifications/whm.openapi/account-management/accounts-modifyacct), i.e.:
+
+    ```bash
+    # whmapi1 modifyacct user=customer123 BUNNYNET_PAID_OPTIMIZER=3
+    ```
+
+    Provisioning the Shield addon is not required, as previously users only had access to Bunny Shield Basic, which is now included.
+</Warning>
+
+### Bunny Shield Basic is now included
+
+Bunny Shield Basic is now included in the basic offer. Users can upgrade to Bunny Shield Advanced by purchasing an addon.

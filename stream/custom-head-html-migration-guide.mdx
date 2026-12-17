@@ -1,10 +1,15 @@
 ---
 title: "Custom head HTML migration guide"
+description: "Migrate custom head HTML from the legacy Plyr-based Bunny Stream player to the new Bunny Stream Player, with a selector mapping table and before-and-after examples."
 ---
 
 This guide explains how to migrate custom `<head>` markup from the legacy Bunny Stream player (Plyr-based) to the new Bunny Stream Player.<br />It is based on typical customization patterns seen across customer integrations.
 
-## **Introduction**
+<Warning>
+  We're deprecating the legacy player on February 28, 2027. On that date, every legacy embed and direct play URL on `iframe.mediadelivery.net` will load the new Bunny Stream Player. The new player uses different selectors, so custom head HTML written for the legacy player stops applying. Update your customizations with this guide before February 28, 2027. See [Legacy player](/stream/player#legacy-player) for how to switch your video library.
+</Warning>
+
+## Introduction
 
 The new Bunny Stream Player uses a modern Web Components architecture `media-chrome` \+ `bunny-*` instead of legacy Plyr internals.
 
@@ -20,17 +25,17 @@ Most migrations are straightforward:
 - Move styling to media-chrome and `bunny-*` element hooks.
 - Update any jQuery-dependent snippets to standard browser APIs.
 
-## **Before you start**
+## Before you start
 
-- Make sure your Video Library is using the new Bunny Stream Player in `Stream > Video Library > Player Settings`.
+- Switch your video library to the new Bunny Stream Player: open **Stream**, select the library, open **Player Settings**, and turn off **Enable legacy player**. You can also set `PlayerVersion` to `2` with the [Update Video Library](/api-reference/core/stream-video-library/update-video-library) endpoint.
 - Keep a copy of your current custom snippet so you can test changes incrementally.
 - Validate migrated changes in your embedded iframe on desktop and mobile.
 
-## **Who this is for**
+## Who this is for
 
 Customers who are using custom CSS and/or JavaScript in Bunny Stream `Player Settings` (custom head HTML/custom CSS snippet).
 
-## **What changed**
+## What changed
 
 Legacy player:
 
@@ -45,14 +50,14 @@ New Bunny Stream Player:
 - Does not bundle jQuery.
 - Still renders your custom head HTML (through the existing custom CSS field), but selectors and script hooks should be updated.
 
-## **How to migrate custom markup**
+## How to migrate custom markup
 
 1. Replace `.plyr` / `.plyr__*` selectors with media-chrome or `bunny-*` element selectors.
 2. Replace `[data-plyr="..."]` control targeting with concrete elements like `media-pip-button`, `media-fullscreen-button`, etc.
 3. Use CSS variables on `media-controller` and specific controls instead of deep, brittle selectors.
 4. Replace jQuery-dependent scripts with vanilla JavaScript.
 
-## **Legacy to new selector mapping**
+## Legacy to new selector mapping
 
 | Legacy selector | New selector |
 | :-- | :-- |
@@ -74,7 +79,7 @@ New Bunny Stream Player:
 | `[data-plyr="rewind"]` | `media-seek-backward-button` |
 | `[data-plyr="fast-forward"]` | `media-seek-forward-button` |
 
-## **Migration examples**
+## Migration examples
 
 ### 1) Theme color and typography
 
@@ -188,7 +193,7 @@ bunny-captions-display {
 </style>
 ```
 
-## **Migration checklist**
+## Migration checklist
 
 1. Search your custom snippet for `plyr`, `.plyr__`, and `data-plyr`.
 2. Replace selectors using the mapping table.

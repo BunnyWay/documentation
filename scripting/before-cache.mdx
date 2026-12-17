@@ -18,8 +18,9 @@ you need per-request logic, such as authentication, tenant-aware routing, or
 custom caching rules.
 
 <Warning>
-  Overriding the default handling of `/.well-known/*` paths in your script can
-  break ACME challenges and prevent automated certificate renewal.
+  With before cache execution enabled, your script also receives ACME HTTP-01
+  challenge requests. If the script answers them itself, certificate renewal
+  fails. See [Keep certificate renewal working](#keep-certificate-renewal-working).
 </Warning>
 
 ## Enable before cache execution
@@ -33,6 +34,83 @@ Navigate to your Pull Zone, then go to **General** > **Origin** and enable
 For standalone scripts, you can use the same Pull Zone toggle or enable it
 directly in the script settings.
 
+With the [Update Pull Zone](/api-reference/core/pull-zone/update-pull-zone)
+API, set `EdgeScriptExecutionPhase` to `2` to enable before cache execution.
+The default value, `0`, runs the script after the cache.
+
+## Keep certificate renewal working
+
+A certificate issued with the HTTP-01 challenge renews only if the certificate
+authority can fetch a token from `/.well-known/acme-challenge/<token>` on your
+hostname. When before cache execution is enabled, these requests reach your
+script first. If the script answers them with its own response, the challenge
+fails and the certificate doesn't renew.
+
+### In a standalone script
+
+Match the challenge path at the top of your handler and pass the request on
+with `fetch(request)`:
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+
+const ACME_CHALLENGE = /^\/\.well-known\/acme-challenge\/[A-Za-z0-9_-]+$/;
+const isAcmeChallenge = (request: Request): boolean =>
+  ACME_CHALLENGE.test(new URL(request.url).pathname);
+
+BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+  if (isAcmeChallenge(request)) return fetch(request);
+
+  const url = new URL(request.url);
+  return new Response("Hello from " + url.pathname);
+});
+```
+
+### In a middleware script
+
+The `onClientRequest` and `onClientResponse` hooks run on every request,
+including requests to `/.well-known/*`. Return early from both hooks for these
+paths, so the request and the response pass through unchanged:
+
+```ts
+import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
+
+function isWellKnown(request: Request): boolean {
+  return new URL(request.url).pathname.startsWith("/.well-known/");
+}
+
+async function onClientRequest(context: { request: Request }): Promise<Request | Response | void> {
+  if (isWellKnown(context.request)) return;
+
+  context.request.headers.append("Before-Cache", "Added before the cache lookup");
+}
+
+async function onClientResponse(context: { request: Request, response: Response }): Promise<Response | void> {
+  if (isWellKnown(context.request)) return;
+
+  context.response.headers.append("After-Cache", "Added before sending to the client");
+}
+
+BunnySDK.net.http.servePullZone()
+  .onClientRequest(onClientRequest)
+  .onClientResponse(onClientResponse);
+```
+
+The `onOriginRequest` and `onOriginResponse` hooks don't need this check.
+
+You don't need any of these checks if before cache execution is off, or if
+your certificates don't use the HTTP-01 challenge.
+
+## Access control
+
+To block requests to cached content, you must enable before cache execution.
+In the default mode, the CDN serves a cache HIT without the script. A check
+that runs only on a cache MISS does not protect content that is already
+cached.
+
+For a complete, tested example, see
+[Protect cached content](/scripting/middleware/examples/protect-cached-content).
+
 ## Middleware scripts
 
 When before cache execution is enabled, middleware scripts gain access to two
@@ -43,6 +121,8 @@ additional hooks that run on the client side of the cache:
   directly.
 - **`onClientResponse`**: runs just before the response is sent to the
   client, including responses served from the cache.
+
+If before cache execution is off, these hooks do not run, and no error shows.
 
 ```ts
 import * as BunnySDK from "@bunny.net/edgescript-sdk@0.13.0";
@@ -72,6 +152,33 @@ whether and how responses are cached.
 See [Standalone scripts](/scripting/standalone/overview) for details.
 
 ## Workflow
+
+### Default
+
+The script runs only on a cache MISS.
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Cache
+    participant Script
+    participant Origin
+
+    Client->>Cache: Request
+    alt Cache HIT
+        Cache-->>Client: Cached response
+    else Cache MISS
+        Cache->>Script: Request
+        Script->>Origin: Request
+        Origin-->>Script: Response
+        Script-->>Cache: Response
+        Cache-->>Client: Response
+    end
+```
+
+### Before cache execution
+
+The script runs on every request, before the cache lookup.
 
 ```mermaid
 sequenceDiagram

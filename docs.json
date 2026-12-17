@@ -21,6 +21,12 @@
   "metadata": {
     "timestamp": true
   },
+    "integrations": {
+    "mixpanel": {
+      "projectToken": "9bf8d5e7357a019b2b50be68cf976235",
+      "region": "eu"
+    }
+  },
   "navbar": {
     "primary": {
       "type": "button",
@@ -85,6 +91,7 @@
                       "account/appearance",
                       "account/notification-settings",
                       "account/api-keys",
+                      "account/scoped-api-keys",
                       "account/integrations",
                       "account/data-processing-agreement",
                       "account/close-account",
@@ -144,7 +151,8 @@
                   "cdn/changelog",
                   "cdn/limits",
                   "cdn/connectivity",
-                  "cdn/ip-family-policy"
+                  "cdn/ip-family-policy",
+                  "cdn/ip-addresses"
                 ]
               },
               {
@@ -201,6 +209,7 @@
                     "group": "Security",
                     "pages": [
                       "cdn/security/ssl",
+                      "cdn/security/origin-tls",
                       "cdn/security/hotlink-protection",
                       "cdn/security/geographic-blocking",
                       {
@@ -332,6 +341,7 @@
                 "group": "Deployment",
                 "pages": [
                   "magic-containers/deploy",
+                  "magic-containers/deploy-from-github",
                   "magic-containers/deploy-with-github-actions",
                   "magic-containers/image-registries",
                   "magic-containers/regions",
@@ -349,9 +359,11 @@
                 "group": "Managing Apps",
                 "pages": [
                   "magic-containers/update",
+                  "magic-containers/deployments",
                   "magic-containers/configuration",
                   "magic-containers/environment-variables",
                   "magic-containers/persistent-volumes",
+                  "magic-containers/ephemeral-storage",
                   "magic-containers/endpoints",
                   "magic-containers/undeploy",
                   "magic-containers/delete"
@@ -363,6 +375,7 @@
                   "magic-containers/monitoring",
                   "magic-containers/logs",
                   "magic-containers/log-forwarding",
+                  "magic-containers/console",
                   "magic-containers/health-checks"
                 ]
               },
@@ -493,7 +506,8 @@
                         "group": "Examples",
                         "pages": [
                           "scripting/middleware/examples/modify-headers",
-                          "scripting/middleware/examples/modify-body"
+                          "scripting/middleware/examples/modify-body",
+                          "scripting/middleware/examples/protect-cached-content"
                         ]
                       }
                     ]
@@ -521,6 +535,9 @@
                 "group": "APIs",
                 "pages": [
                   "scripting/runtime",
+                  "scripting/origin-override",
+                  "scripting/request",
+                  "scripting/functions",
                   {
                     "group": "Cache API",
                     "pages": [
@@ -564,6 +581,17 @@
                 "pages": [
                   "stream/index",
                   "stream/quickstart",
+                  {
+                    "group": "Migrate to Bunny Stream",
+                    "expanded": true,
+                    "pages": [
+                      "stream/migrate-from-mux",
+                      "stream/migrate-from-cloudflare-stream",
+                      "stream/migrate-from-vimeo",
+                      "stream/migrate-from-wistia",
+                      "stream/migrate-from-s3"
+                    ]
+                  },
                   "stream/authentication",
                   "stream/pricing",
                   "stream/changelog"
@@ -614,6 +642,7 @@
                     "group": "Security",
                     "pages": [
                       "stream/security",
+                      "stream/geo-blocking",
                       "stream/security-options",
                       "stream/token-authentication"
                     ]
@@ -651,8 +680,14 @@
               {
                 "group": "Playback",
                 "pages": [
-                  "stream/player",
-                  "stream/player-settings",
+                  {
+                    "group": "Bunny Player",
+                    "pages": [
+                      "stream/player",
+                      "stream/player-settings",
+                      "stream/player-ui-language"
+                    ]
+                  },
                   "stream/embedding",
                   "stream/playback-api",
                   "stream/mp4-downloads",
@@ -669,13 +704,17 @@
                     ]
                   },
                   {
-                    "group": "Mobile",
+                    "group": "Mobile SDKs",
                     "pages": [
                       "stream/mobile-sdk",
+                      "stream/mobile-sdk-token-authentication",
+                      "stream/expo-video",
                       "stream/android-sdk",
                       "stream/ios-sdk",
-                      "stream/expo-video"
-                    ]
+                      "stream/react-native-sdk"
+                    ],
+                    "tag": "New",
+                    "expanded": true
                   },
                   {
                     "group": "3rd Party Players",
@@ -731,9 +770,9 @@
                 "group": "Manage Files & Objects",
                 "pages": [
                   "storage/dashboard",
+                  "storage/s3",
                   "storage/cli",
                   "storage/http",
-                  "storage/s3",
                   "storage/ftp",
                   {
                     "group": "SDKs",
@@ -938,6 +977,26 @@
         ]
       },
       {
+        "product": "Fonts",
+        "icon": "type",
+        "description": "Privacy-first web fonts, compatible with Google Fonts",
+        "tabs": [
+          {
+            "tab": "Documentation",
+            "groups": [
+              {
+                "group": "Documentation",
+                "pages": [
+                  "fonts/index",
+                  "fonts/quickstart",
+                  "fonts/api"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "product": "DNS",
         "icon": "globe",
         "description": "Unlock the true power of DNS with an ultra-fast scriptable platform",
@@ -1033,9 +1092,29 @@
                 "group": "Reference",
                 "pages": [
                   "database/limits",
+                  {
+                    "group": "SQL Extensions",
+                    "pages": [
+                      "database/sql-extensions/index",
+                      "database/sql-extensions/full-text-search",
+                      "database/sql-extensions/vector-search",
+                      "database/sql-extensions/spatial",
+                      "database/sql-extensions/json",
+                      "database/sql-extensions/regular-expressions",
+                      "database/sql-extensions/identifiers-and-hashing",
+                      "database/sql-extensions/mathematics",
+                      "database/sql-extensions/statistics-and-text",
+                      "database/sql-extensions/sequences",
+                      "database/sql-extensions/introspection",
+                      "database/sql-extensions/syntax-extensions",
+                      "database/sql-extensions/connection-settings",
+                      "database/sql-extensions/core-functions"
+                    ]
+                  },
                   "database/replication",
                   "database/metrics",
-                  "database/durability-and-consistency"
+                  "database/durability-and-consistency",
+                  "database/api-reference"
                 ]
               }
             ]
@@ -1119,14 +1198,16 @@
                 "group": "cPanel",
                 "pages": [
                   "integrations/cpanel/index",
-                  "integrations/cpanel/quickstart"
+                  "integrations/cpanel/quickstart",
+                  "integrations/cpanel/changelog"
                 ]
               },
               {
                 "group": "Guides",
                 "pages": [
                   "integrations/cpanel/configuration",
-                  "integrations/cpanel/custom-nameservers"
+                  "integrations/cpanel/custom-nameservers",
+                  "integrations/cpanel/whmcs-product-addon"
                 ]
               }
             ]
@@ -1148,31 +1229,26 @@
                   "cli/quickstart",
                   "cli/installation",
                   "cli/configuration",
+                  "cli/commands/auth",
                   "cli/changelog"
                 ]
               },
               {
                 "group": "Commands",
                 "pages": [
-                  "cli/commands/auth",
                   "cli/commands/config",
                   "cli/commands/db",
+                  "cli/commands/dns",
                   "cli/commands/scripts",
-                  "cli/commands/sites",
                   "cli/commands/storage",
+                  "cli/commands/sites",
                   "cli/commands/sandbox",
+                  "cli/commands/stream",
                   {
                     "group": "Registry",
                     "hidden": true,
                     "pages": [
                       "cli/commands/registry"
-                    ]
-                  },
-                  {
-                    "group": "DNS",
-                    "hidden": true,
-                    "pages": [
-                      "cli/commands/dns"
                     ]
                   },
                   {
@@ -1203,6 +1279,7 @@
                   "api-reference/index",
                   "api-reference/quickstart",
                   "api-reference/authentication",
+                  "api-reference/scoped-api-keys",
                   "openapi"
                 ]
               },
@@ -1290,7 +1367,6 @@
               },
               {
                 "group": "Database API",
-                "hidden": true,
                 "openapi": {
                   "source": "https://api.bunny.net/database/docs/private/api.json",
                   "directory": "api-reference/database"

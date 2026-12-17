@@ -17,7 +17,7 @@ description: "Create a storage zone and upload your first file in minutes"
         3. Choose a storage tier, **Standard** or **Edge (SSD)**.
         4. Choose your main region. Standard zones can use any region, and Edge (SSD) zones use Frankfurt (DE).
         5. Add replication regions if you want copies closer to your users.
-        6. Turn on **S3 Compatibility** if you want to use S3 tools and SDKs.
+        6. Turn on **S3 Compatibility** (recommended, in public preview). You can only turn it on now, and only in [supported regions](/storage/s3#regional-availability).
         7. Click **Add Storage Zone**.
 
         See [Storage tiers](/storage/storage-tiers) and [Replication](/storage/replication) for help choosing.
@@ -60,7 +60,7 @@ description: "Create a storage zone and upload your first file in minutes"
     The tier, main region, and S3 compatibility are set when you create the zone.
   </Step>
   <Step title="Get your credentials">
-    Each storage zone has its own password for uploads. It's separate from your account API key.
+    Each storage zone has its own password for uploads. It's separate from your account API key. For S3, the zone name is the Access Key ID and bucket name, and the password is the Secret Access Key.
 
     <Tabs>
       <Tab title="Dashboard">
@@ -106,9 +106,25 @@ description: "Create a storage zone and upload your first file in minutes"
 
         Use the [endpoint for your zone's main region](/storage/http#storage-endpoints).
       </Tab>
+      <Tab title="S3 (AWS CLI)">
+        <Note>
+          Needs a storage zone created with S3 compatibility, in a [supported region](/storage/s3#regional-availability). Other zones should use the **API** tab.
+        </Note>
+
+        ```bash
+        aws configure --profile bunny
+        # AWS Access Key ID: my-zone
+        # AWS Secret Access Key: your-storage-password
+        # Default region name: de
+
+        aws s3 cp ./file.jpg s3://my-zone/images/ \
+          --profile bunny \
+          --endpoint-url https://de-s3.storage.bunnycdn.com
+        ```
+      </Tab>
       <Tab title="S3 (rclone)">
         <Note>
-          Needs a storage zone with S3 compatibility.
+          Needs a storage zone created with S3 compatibility, in a [supported region](/storage/s3#regional-availability). Other zones should use the **API** tab.
         </Note>
 
         ```bash
@@ -148,6 +164,9 @@ description: "Create a storage zone and upload your first file in minutes"
   </Step>
   <Step title="Learn more">
     <Columns cols={2}>
+      <Card title="S3-compatible API" icon="database" href="/storage/s3">
+        Recommended for programmatic uploads with S3 tools, libraries, and SDKs.
+      </Card>
       <Card title="CLI" icon="terminal" href="/cli/commands/storage">
         Manage zones and files from your terminal.
       </Card>
@@ -155,10 +174,7 @@ description: "Create a storage zone and upload your first file in minutes"
         Manage files in the bunny.net dashboard.
       </Card>
       <Card title="HTTP API" icon="code" href="/storage/http">
-        Upload and manage files from your code.
-      </Card>
-      <Card title="S3-compatible API" icon="database" href="/storage/s3">
-        Use S3 tools, libraries, and SDKs with your zones.
+        Upload and manage files from your code, with any storage zone or region.
       </Card>
     </Columns>
   </Step>

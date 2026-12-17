@@ -110,11 +110,11 @@ Server: BunnyCDN-UK-12
 In this example the request was served by a server in the London (`UK`)
 location.
 
-Inside a script, read the `CDN-ServerZone` request header to get the PoP code
-of the location running your code:
+Inside a script, read [`request.bunny.pop`](/scripting/request#request-bunny) to get
+the PoP code of the location that received the request:
 
 ```ts
-const pop = request.headers.get("CDN-ServerZone");
+const pop = request.bunny?.pop;
 ```
 
 The [Route by country](/scripting/standalone/examples/geo-routing) example shows

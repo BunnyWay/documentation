@@ -16,10 +16,14 @@ Bunny Storage is object storage that keeps a copy of your files in each region y
 
 - **Global replication** to up to 15 regions, depending on the [storage tier](/storage/storage-tiers)
 - **Nearest-region delivery**, so uncached requests come from the closest copy
-- **Five ways to manage files**: the dashboard, the CLI, the HTTP API, the S3-compatible API, and FTP
+- **Five ways to manage files**: the S3-compatible API, the dashboard, the CLI, the HTTP API, and FTP
 - **Built-in CDN connection**, so any pull zone can use a storage zone as its origin
 
 <Columns cols={2}>
+
+<Card title="S3-Compatible API" href="/storage/s3" cta="Learn more">
+  The recommended way to upload and manage files. Use familiar S3 tools, libraries, and workflows.
+</Card>
 
 <Card title="Dashboard" href="/storage/dashboard" cta="Learn more">
   Upload, organize, and share files from the bunny.net dashboard.
@@ -30,18 +34,18 @@ Bunny Storage is object storage that keeps a copy of your files in each region y
 </Card>
 
 <Card title="HTTP API" href="/storage/http" cta="Learn more">
-  The recommended way to upload and manage files. Best performance, stability, and security.
+  Upload and manage files with a simple REST API. Works with every storage zone.
 </Card>
 
 <Card title="FTP Access" href="/storage/ftp" cta="Learn more">
   Upload files from the FTP clients and workflows you already use.
 </Card>
 
-<Card title="S3-Compatible API" href="/storage/s3" cta="Learn more">
-  Use the AWS CLI, rclone, and S3 SDKs with your storage zones.
-</Card>
-
 </Columns>
+
+<Note>
+  S3 compatibility is in public preview and can only be enabled when you create a storage zone, in [supported regions](/storage/s3#regional-availability). Zones created without it, and zones in other regions, should keep using the [HTTP API](/storage/http).
+</Note>
 
 ## Guides
 

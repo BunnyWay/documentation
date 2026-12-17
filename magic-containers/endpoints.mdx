@@ -70,9 +70,17 @@ Three points apply to a container that serves an event stream:
 
 Enable [sticky sessions](#sticky-sessions) if the stream depends on state that only one instance holds. An [Anycast endpoint](#anycast) reaches your container without the edge in the path, so the heartbeat rule does not apply to it.
 
+### DDoS protection
+
+A CDN endpoint serves your app through a pull zone, so it gets the same DDoS protection as other Bunny CDN traffic. To add WAF, rate limiting, and bot detection, enable [Bunny Shield](/shield/quickstart) on the endpoint's pull zone.
+
 ## Anycast
 
 Anycast endpoints map your container to an Anycast IP address, routing requests to the nearest node for improved performance.
+
+<Warning>
+  Anycast endpoints don't include DDoS protection. Traffic reaches your container directly, without the bunny.net edge or Bunny Shield in the path. For HTTP(S) traffic, use a [CDN endpoint](#cdn) with Bunny Shield.
+</Warning>
 
 To create an Anycast endpoint:
 

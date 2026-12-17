@@ -16,6 +16,8 @@ bunny storage files upload ./dist/app.js --to assets/
 bunny storage files list assets/
 ```
 
+`zones` aliases to `zone`, and `files` aliases to `file`.
+
 ## Zone resolution
 
 `zones` commands take the zone as an optional `[zone]` argument. `files` commands take it as `--zone` (`-z`), because their argument is the file path. Both accept the zone name or its ID. When you leave the zone out, the CLI uses:
@@ -94,6 +96,13 @@ bunny storage zones update my-zone --custom-404-path /404.html
 bunny storage zones update my-zone --replication SG
 ```
 
+| Flag                    | Description                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| `--custom-404-path`     | Path to the file returned for missing files                  |
+| `--rewrite-404-to-200`  | Rewrite 404 responses to 200 for extensionless URLs          |
+| `--replication`         | Replication region codes to add, comma-separated or repeated |
+| `--force`               | Skip prompts and confirmations                               |
+
 Replication regions can only be added. The CLI confirms before adding one.
 
 ## `bunny storage zones delete`
@@ -107,7 +116,7 @@ bunny storage zones delete my-zone --force   # skip both confirmations
 
 ## `bunny storage zones credentials`
 
-Print a zone's connection details for the [HTTP API](/storage/http), [FTP](/storage/ftp), or [S3](/storage/s3), or write them as config for another tool.
+Print a zone's connection details for the [HTTP API](/storage/http), [FTP](/storage/ftp), or [S3](/storage/s3), or write them as config for another tool. `creds` is an alias.
 
 ```bash
 # Pick a protocol, with the password masked
@@ -139,18 +148,27 @@ Manage custom domains on the zone's pull zone.
 
 ```bash
 bunny storage zones domains list my-zone
-bunny storage zones domains add cdn.example.com my-zone
-bunny storage zones domains ssl cdn.example.com my-zone
+bunny storage zones domains add cdn.example.com my-zone          # add, no SSL
+bunny storage zones domains add cdn.example.com my-zone --ssl    # add and issue SSL now
+bunny storage zones domains add cdn.example.com my-zone --wait   # wait for DNS, then issue SSL
+bunny storage zones domains ssl cdn.example.com my-zone          # issue SSL later
 bunny storage zones domains remove cdn.example.com my-zone
 ```
 
-`add` prints the DNS record to create, and `ssl` requests a certificate once the record resolves. If the zone has several pull zones, choose one with `--pull-zone <id>`.
+`add` prints the DNS record to create. SSL isn't requested by default, because a free certificate can only be issued once your DNS points at bunny.net. Request one with `--ssl`, `--wait`, or `ssl` once the record resolves. If the zone has several pull zones, choose one with `--pull-zone <id>`.
+
+| Flag                             | Description                                                  |
+| -------------------------------- | ------------------------------------------------------------ |
+| `--ssl`                          | Issue a free SSL certificate now. DNS must point at bunny.net |
+| `--wait`                         | Wait up to 10 minutes for DNS, then issue SSL                |
+| `--force-ssl`, `--no-force-ssl`  | Redirect HTTP to HTTPS once SSL is issued. On by default     |
+| `--pull-zone`                    | Pull zone ID, needed if the zone has more than one           |
 
 ---
 
 ## `bunny storage files list`
 
-List the files in a directory. Paths are relative to the zone root.
+List the files in a directory. Paths are relative to the zone root. `ls` is an alias.
 
 ```bash
 bunny storage files list --zone my-zone
@@ -184,12 +202,16 @@ bunny storage files download images/photo.png --out ./local.png
 
 ## `bunny storage files remove`
 
-Delete a file, or a directory and everything in it when the path ends with `/`.
+Delete a file, or a directory and everything in it when the path ends with `/`. `rm` is an alias.
 
 ```bash
 bunny storage files remove images/photo.png
 bunny storage files remove images/ --force
 ```
+
+<Warning>
+  `bunny storage files remove /` deletes every file in the zone.
+</Warning>
 
 ---
 
