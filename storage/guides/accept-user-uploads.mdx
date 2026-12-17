@@ -52,6 +52,8 @@ Visitors download the files through the pull zone [connected to your storage zon
             });
 
             BunnySDK.net.http.serve(async (): Promise<Response> => {
+              // Check the visitor's session here, and return a 401 if they aren't signed in.
+
               const key = `uploads/${crypto.randomUUID()}`;
 
               const url = new URL(`https://de-s3.storage.bunnycdn.com/${zone}/${key}`);
@@ -125,6 +127,8 @@ Visitors download the files through the pull zone [connected to your storage zon
             }))
 
             func createUploadURL(w http.ResponseWriter, r *http.Request) {
+            	// Check the visitor's session here, and return a 401 if they aren't signed in.
+
             	var body struct {
             		ContentType string `json:"contentType"`
             	}
@@ -220,10 +224,14 @@ Visitors download the files through the pull zone [connected to your storage zon
             );
 
             BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
+              // Check the visitor's session here, and return a 401 if they aren't signed in.
+
               const form = await request.formData();
               const file = form.get("file") as File;
 
-              const path = `/uploads/${crypto.randomUUID()}-${file.name}`;
+              // Replace anything but letters, digits, dots, and dashes so the name can't leave uploads/.
+              const name = file.name.replace(/[^\w.-]+/g, "-");
+              const path = `/uploads/${crypto.randomUUID()}-${name}`;
 
               await BunnyStorageSDK.file.upload(zone, path, file.stream(), {
                 contentType: file.type,
@@ -244,10 +252,14 @@ Visitors download the files through the pull zone [connected to your storage zon
             );
 
             export async function handleUpload(request: Request) {
+              // Check the visitor's session here, and return a 401 if they aren't signed in.
+
               const form = await request.formData();
               const file = form.get("file") as File;
 
-              const path = `/uploads/${crypto.randomUUID()}-${file.name}`;
+              // Replace anything but letters, digits, dots, and dashes so the name can't leave uploads/.
+              const name = file.name.replace(/[^\w.-]+/g, "-");
+              const path = `/uploads/${crypto.randomUUID()}-${name}`;
 
               await BunnyStorageSDK.file.upload(zone, path, file.stream(), {
                 contentType: file.type,
@@ -265,16 +277,19 @@ Visitors download the files through the pull zone [connected to your storage zon
             	"crypto/rand"
             	"encoding/json"
             	"net/http"
-            	"net/url"
             	"os"
+            	"regexp"
             )
 
             var (
             	zone     = os.Getenv("BUNNY_STORAGE_ZONE")
             	password = os.Getenv("BUNNY_STORAGE_PASSWORD")
+            	unsafe   = regexp.MustCompile(`[^\w.-]+`)
             )
 
             func upload(w http.ResponseWriter, r *http.Request) {
+            	// Check the visitor's session here, and return a 401 if they aren't signed in.
+
             	file, header, err := r.FormFile("file")
             	if err != nil {
             		http.Error(w, "missing file", http.StatusBadRequest)
@@ -282,7 +297,8 @@ Visitors download the files through the pull zone [connected to your storage zon
             	}
             	defer file.Close()
 
-            	path := "uploads/" + rand.Text() + "-" + url.PathEscape(header.Filename)
+            	// Replace anything but letters, digits, dots, and dashes so the name can't leave uploads/.
+            	path := "uploads/" + rand.Text() + "-" + unsafe.ReplaceAllString(header.Filename, "-")
 
             	req, err := http.NewRequestWithContext(r.Context(), http.MethodPut,
             		"https://storage.bunnycdn.com/"+zone+"/"+path, file)

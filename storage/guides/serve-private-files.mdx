@@ -14,7 +14,7 @@ Files in a storage zone stay private until you serve them. Put a pull zone with 
     In the pull zone, go to **Security**, toggle **Token Authentication** on, and copy the **URL Token Authentication Key**.
   </Step>
   <Step title="Sign URLs">
-    Check that the visitor can see the file, then sign the URL with your key, the file path, and an expiry time.
+    Check that the visitor can see the file, then sign the URL with your key, the file path, and an expiry time. These examples use [advanced token authentication](/cdn/security/token-authentication/advanced), which signs with HMAC-SHA256.
 
     <Tabs>
       <Tab title="Edge Scripting">
@@ -23,16 +23,17 @@ Files in a storage zone stay private until you serve them. Put a pull zone with 
         ```ts
         import * as BunnySDK from "@bunny.net/edgescript-sdk";
         import process from "node:process";
-        import { createHash } from "node:crypto";
+        import { createHmac } from "node:crypto";
 
         function signUrl(path: string, expiresIn = 3600) {
           const expires = Math.floor(Date.now() / 1000) + expiresIn;
-          const token = createHash("md5")
-            .update(process.env.TOKEN_KEY + path + expires)
+          const hash = createHmac("sha256", process.env.TOKEN_KEY!)
+            .update(path + expires)
             .digest("base64")
             .replace(/\+/g, "-")
             .replace(/\//g, "_")
             .replace(/=/g, "");
+          const token = `HS256-${hash}`;
 
           return `https://private-files.b-cdn.net${path}?token=${token}&expires=${expires}`;
         }
@@ -40,24 +41,27 @@ Files in a storage zone stay private until you serve them. Put a pull zone with 
         BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
           const path = new URL(request.url).pathname;
 
-          // Check the visitor's session here
+          // Check the visitor's session here, and return a 403 if they can't see this file.
 
           return Response.redirect(signUrl(path), 302);
         });
         ```
       </Tab>
       <Tab title="Node.js">
+        Set `TOKEN_KEY` to the key, then sign the URL-encoded path of the file:
+
         ```ts
-        import { createHash } from "node:crypto";
+        import { createHmac } from "node:crypto";
 
         function signUrl(path: string, expiresIn = 3600) {
           const expires = Math.floor(Date.now() / 1000) + expiresIn;
-          const token = createHash("md5")
-            .update(process.env.BUNNY_TOKEN_KEY + path + expires)
+          const hash = createHmac("sha256", process.env.TOKEN_KEY!)
+            .update(path + expires)
             .digest("base64")
             .replace(/\+/g, "-")
             .replace(/\//g, "_")
             .replace(/=/g, "");
+          const token = `HS256-${hash}`;
 
           return `https://private-files.b-cdn.net${path}?token=${token}&expires=${expires}`;
         }
@@ -72,7 +76,7 @@ Files in a storage zone stay private until you serve them. Put a pull zone with 
   </Step>
 </Steps>
 
-[Advanced token authentication](/cdn/security/token-authentication/advanced) adds country rules, directory tokens, and download speed limits. Storage zones with S3 compatibility can also issue [presigned URLs](/storage/s3#presigned-url-validation).
+Advanced tokens can also carry country rules, directory access, IP locking, and download speed limits. The [token signing libraries](https://github.com/BunnyWay/BunnyCDN.TokenAuthentication) cover every option. Storage zones with S3 compatibility can also issue [presigned URLs](/storage/s3#presigned-url-validation).
 
 <Card title="Signed downloads with Edge Scripting" icon="github" href="https://github.com/BunnyWay/examples/tree/main/storage/token-auth-edge-script" horizontal>
   A runnable version of the Edge Scripting tab, with a test and deploy steps.
