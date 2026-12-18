@@ -40,7 +40,6 @@ bunny.net replaces the visitor's `Accept-Encoding` header on every request excep
 
 - `zstd, br, gzip` when fetching compressible files, such as HTML, CSS, JavaScript, JSON, XML, SVG, fonts, documents and paths without a file extension, so your origin can return a compressed response.
 - `identity` for everything else, such as images, video, archives, range requests, and PUT, PATCH or DELETE requests.
-- If all compression types are disabled on your pull zone, bunny.net forwards the single encoding the visitor supports best: `zstd`, then `br`, then `gzip`.
 
 ## Headers added by specific features
 

@@ -4,6 +4,27 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-17" tags={["Shield","(Improvement)"]}>
+  ## Bunny Shield rules for PHP session disclosure and MySQL SQL injection
+
+  Bunny Shield has added two managed WAF rules to help protect against vulnerabilities addressed in PHP’s December 17 security releases.
+
+  - **PHP session file disclosure (CVE-2026-150728).** When strict session mode is enabled, PHP’s file-based session handler can reveal whether files or directories exist outside the session storage directory.
+  - **MySQL SQL injection with `gb18030` (CVE-2026-151070).** PHP’s native MySQL driver can incorrectly escape strings on connections using the `gb18030` character set, allowing SQL injection in affected applications.
+
+  In blocking mode, the rules block matching requests before they reach the origin. In log-only mode, they record matches and let requests through. You can also set either rule to log-only or disable it for your Shield Zone.
+
+  To fix the underlying vulnerabilities, upgrade to the patched release for your PHP branch: 8.2.37, 8.3.38, 8.4.29, 8.5.14, or 8.6.1. See the [PHP 8 changelog](https://www.php.net/ChangeLog-8.php) for release details.
+</Update>
+
+<Update label="2026-12-17" tags={["Storage","(New)"]}>
+  ## FTP disabled for new Storage Zones
+
+  To strengthen the default security of your storage, FTP access will be disabled by default on all newly created Storage Zones. FTP sends credentials and data unencrypted, so we recommend using the S3 API. You can now turn FTP on or off for each Storage Zone, with the **FTP access** switch on the zone's **Settings** > **FTP** tab or the `FtpEnabled` field in the Storage Zone API. FTP is off by default for new zones, and existing zones keep their current setting. While FTP is off, FTP clients can't connect to the zone.
+
+  FTP is unencrypted, and the FTP password is the storage zone password, which also authenticates the HTTP API. Leave FTP off unless you need it. [Learn more](/storage/ftp#enable-or-disable-ftp)
+</Update>
+
 <Update label="2026-12-14" tags={["Dashboard","(Improvement)"]}>
   ## Create a Storage Zone and Pull Zone together
 
