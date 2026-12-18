@@ -1,0 +1,121 @@
+---
+title: "Use Bunny Optimizer with Next.js"
+sidebarTitle: "Next.js"
+description: "Serve next/image through Bunny Optimizer with a custom loader, so each image resizes at the edge and your server skips the work."
+---
+
+import Prerequisites from "/snippets/optimizer/framework-prerequisites.mdx";
+
+Add a custom loader to `next/image`, and Bunny Optimizer resizes and converts every image at the edge. The loader turns each `srcset` width into a [Dynamic Images](/optimizer/dynamic-images/overview) URL, so your server never runs `/_next/image`.
+
+## Prerequisites
+
+<Prerequisites />
+
+## Quickstart
+
+<Steps>
+  <Step title="Add the loader">
+    Create `lib/bunny-loader.ts`. It starts with `"use client"` because the App Router sends the loader to the browser.
+
+    ```ts lib/bunny-loader.ts
+    "use client";
+
+    import type { ImageLoaderProps } from "next/image";
+
+    const cdn = process.env.NEXT_PUBLIC_CDN_URL;
+
+    export default function bunnyLoader({ src, width, quality }: ImageLoaderProps) {
+      // Optimizer only resizes files on your own Pull Zone: paths on this site, or URLs on the CDN.
+      const origin = new URL(cdn || "http://localhost").origin;
+      const url = new URL(src, origin);
+      if (url.origin !== origin) return src;
+
+      // Optimizer serves SVGs as they are.
+      if (url.pathname.toLowerCase().endsWith(".svg")) return src;
+
+      // Params already on src, like ?aspect_ratio=1:1, win.
+      const params = { width, quality: quality ?? 75 };
+      const added = Object.entries(params).filter(([name]) => !url.searchParams.has(name));
+      // Written by hand, since URLSearchParams would encode the colon in 1:1.
+      url.search = [url.search.slice(1), ...added.map(([name, value]) => `${name}=${value}`)].filter(Boolean).join("&");
+
+      return cdn ? url.href : url.pathname + url.search;
+    }
+    ```
+
+  </Step>
+
+  <Step title="Point next/image at it">
+    Set the loader in `next.config.ts`. Optimizer can't reach your machine, so `unoptimized` serves the original images in development.
+
+    ```ts next.config.ts
+    import type { NextConfig } from "next";
+
+    const nextConfig: NextConfig = {
+      images: {
+        loader: "custom",
+        loaderFile: "./lib/bunny-loader.ts",
+        unoptimized: process.env.NODE_ENV === "development",
+        // Next 16 only allows quality 75 unless you list others here.
+        qualities: [50, 75],
+      },
+    };
+
+    export default nextConfig;
+    ```
+
+  </Step>
+
+  <Step title="Build your app">
+    If the Pull Zone serves your whole site, build as usual and the loader keeps image paths relative.
+
+    If it only serves assets and images, set `NEXT_PUBLIC_CDN_URL` to the Pull Zone URL when you build:
+
+    ```bash
+    NEXT_PUBLIC_CDN_URL=https://myapp.b-cdn.net npm run build
+    ```
+
+  </Step>
+
+  <Step title="Check it works">
+    Open your site with the network tab open. You'll see no requests to `/_next/image`, and every `srcset` URL carries `?width=` and `?quality=`.
+
+    To confirm Optimizer converts the image, request one with WebP in the `Accept` header and look for `image/webp`:
+
+    ```bash
+    curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
+    ```
+
+  </Step>
+</Steps>
+
+## Crop an image
+
+Put [cropping](/optimizer/dynamic-images/cropping) parameters on `src`. The loader keeps them and adds a width for each `srcset` entry.
+
+```tsx
+<Image src="/images/landscape.jpg?aspect_ratio=1:1" alt="A square crop" width={400} height={400} />
+```
+
+## Cache images in `public`
+
+Next serves files in `public` with `max-age=0`, so the Pull Zone goes back to your server for them on every request. Give them a day in `next.config.ts`:
+
+```ts next.config.ts
+const nextConfig: NextConfig = {
+  // ...
+  async headers() {
+    return [
+      {
+        source: "/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+    ];
+  },
+};
+```
+
+Images you import, like `import landscape from "@/public/images/landscape.jpg"`, get a hashed URL that Next caches for a year. The URL changes with the file, so you don't need to purge it.
+
+For complete apps on a standalone server, on Magic Containers, and as a static export on Bunny Storage, see the [Next.js examples](https://github.com/BunnyWay/examples/tree/main/cdn).

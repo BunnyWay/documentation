@@ -1,0 +1,5 @@
+- A [Pull Zone](/cdn/quickstart) in front of your site. It can serve the whole site, or only your images and assets.
+- [Bunny Optimizer enabled](/optimizer/quickstart) on the Pull Zone, with **Dynamic Image API** and [WebP compression](/optimizer/automatic-optimization#webp-image-compression) turned on under **Optimizer → Settings**.
+- [URL Query String](/cdn/vary-cache#url-query-string) vary turned on, so each `?width=` gets its own cache entry.
+
+If the Pull Zone serves your scripts and styles, turn off Optimizer's CSS and JavaScript minification. Your build has already minified them.
