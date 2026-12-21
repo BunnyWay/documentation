@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-21" tags={["Database","(Improvement)"]}>
+  ## Bunny Database now runs SQLite 3.47
+
+  Every Bunny Database now runs the SQLite 3.47.0 core. You can format JSON with `json_pretty()`, sort the values inside an aggregate such as `group_concat(name ORDER BY name)`, and write numbers with digit separators like `1_000_000`. Dates gain the `'ceiling'` and `'floor'` modifiers and the ISO 8601 week formats in `strftime()`, and full-text search tables accept `locale=1` and `contentless_unindexed=1`.
+
+  `ANALYZE` and `PRAGMA optimize` now work, so the query planner can use table statistics to choose an index. [Learn more](/database/sql-extensions/core-functions)
+</Update>
+
 <Update label="2026-12-17" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield rules for PHP session disclosure and MySQL SQL injection
 
