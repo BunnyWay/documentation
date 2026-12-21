@@ -61,6 +61,6 @@ The index options are `metric=cosine` (default) or `metric=l2`, plus the tuning 
 
 | Module                                      | What it does                                                                                                                                |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vector_top_k(index_name, query_vector, k)` | The `k` rows nearest to `query_vector`, according to the named index. Returns one `id` column holding the base table's row ID.              |
+| `vector_top_k(index_name, query_vector, k)` | Up to `k` rows near `query_vector`, according to the named index. Returns one `id` column holding the base table's row ID.                  |
 
-`k` must be 1 or greater. A `k` larger than the row count returns every row, and an empty index returns no rows. A query vector whose type or dimension does not match the index is rejected.
+`k` must be 1 or greater. The search is approximate: it returns at most about `search_l` rows (200 by default), so a large `k` can return fewer than `k` rows even when the table holds more. An empty index returns no rows. Rows at the same distance come back in row ID order. The hidden columns `idx` and `k` hold the index name and the `k` of the call. A query vector whose type or dimension does not match the index is rejected.

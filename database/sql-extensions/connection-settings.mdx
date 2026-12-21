@@ -17,6 +17,7 @@ Some connection settings differ from the SQLite defaults, and some cannot be cha
 | [Double-quoted strings](https://www.sqlite.org/quirks.html#dblquote)               | Rejected. `"name"` is always treated as an identifier, never as a string literal. Use single quotes for strings.                 |
 | [Recursive triggers](https://www.sqlite.org/pragma.html#pragma_recursive_triggers) | Off by default.                                                                                                                  |
 | [Temporary storage](https://www.sqlite.org/pragma.html#pragma_temp_store)          | In memory. `CREATE TEMP TABLE` is not supported.                                                                                 |
+| [Analysis limit](https://www.sqlite.org/pragma.html#pragma_analysis_limit)         | 1000. Cannot be changed. See [Query planner statistics](#query-planner-statistics).                                              |
 
 For how writes are persisted and replicated, see [Durability and Consistency](/database/durability-and-consistency). To read any setting as a table, see [Introspection](/database/sql-extensions/introspection#reading-settings-as-tables).
 
@@ -25,12 +26,28 @@ For how writes are persisted and replicated, see [Durability and Consistency](/d
 The following statements are rejected as unsupported:
 
 - `PRAGMA` writes to `page_size`, `synchronous`, `journal_mode`, and `wal_autocheckpoint`. Reading them works.
-- `PRAGMA optimize` and `PRAGMA wal_checkpoint`
-- `VACUUM` and `ANALYZE`
+- `PRAGMA wal_checkpoint`
+- `VACUUM`
 - `ATTACH DATABASE`
 - `CREATE TEMP TABLE`
 
 `REINDEX` is supported.
+
+## Query planner statistics
+
+[`ANALYZE`](https://www.sqlite.org/lang_analyze.html) and [`PRAGMA optimize`](https://www.sqlite.org/pragma.html#pragma_optimize) collect the statistics that the query planner uses to choose an index. Both run as writes.
+
+```sql
+ANALYZE;                   -- every table
+ANALYZE orders;            -- one table
+PRAGMA optimize=0x10002;   -- every table that needs it
+```
+
+A bare `PRAGMA optimize` considers the tables that the same connection has queried, so run it on the connection that did the work. `PRAGMA optimize=0x10002` works from any connection: it analyzes an index that has no statistics yet and a table that has grown many times over since its statistics were collected.
+
+Statistics are computed from a sample of about 1000 rows per index, so they are approximate on large tables. The sample size cannot be changed: `PRAGMA analysis_limit` reads 1000 and a write to it is rejected.
+
+The rows that these statements read and write count toward your [usage](/database/metrics#rows-read-and-written).
 
 ## Statement limits
 

@@ -1,10 +1,10 @@
 ---
 title: Core SQLite Functions and Features
 sidebarTitle: Core functions
-description: The standard SQLite 3.45 scalar, aggregate, window, and date and time functions, and the statement features available in Bunny Database.
+description: The standard SQLite 3.47 scalar, aggregate, window, and date and time functions, and the statement features available in Bunny Database.
 ---
 
-These are standard SQLite 3.45 functions and features. They are not extensions, but they are listed here so you can confirm what is available. See the SQLite documentation for [scalar functions](https://www.sqlite.org/lang_corefunc.html), [aggregate functions](https://www.sqlite.org/lang_aggfunc.html), [window functions](https://www.sqlite.org/windowfunctions.html), and [date and time functions](https://www.sqlite.org/lang_datefunc.html).
+These are standard SQLite 3.47 functions and features. They are not extensions, but they are listed here so you can confirm what is available. See the SQLite documentation for [scalar functions](https://www.sqlite.org/lang_corefunc.html), [aggregate functions](https://www.sqlite.org/lang_aggfunc.html), [window functions](https://www.sqlite.org/windowfunctions.html), and [date and time functions](https://www.sqlite.org/lang_datefunc.html).
 
 For JSON functions, see [JSON](/database/sql-extensions/json).
 
@@ -35,7 +35,11 @@ SELECT format('%05.2f|%s|%d', 3.14159, 'x', 42); -- 03.14|x|42
 SELECT count(*) FILTER (WHERE status = 'paid') AS paid_orders FROM orders;
 ```
 
-`ORDER BY` inside `group_concat()` or `string_agg()`, such as `group_concat(name ORDER BY name)`, is rejected as a parse error. Sort the rows in a subquery first instead.
+`ORDER BY` inside an aggregate sets the order of the values it combines. It can be used together with `DISTINCT` and `FILTER`:
+
+```sql
+SELECT group_concat(name, ', ' ORDER BY name) FROM users;   -- alice, bob, carol
+```
 
 For median, quartiles, and standard deviation, see [Statistics and text](/database/sql-extensions/statistics-and-text).
 
@@ -60,7 +64,18 @@ SELECT datetime('now', 'start of month', 'weekday 1');   -- first Monday of the 
 SELECT datetime('now', 'subsec');                        -- with milliseconds
 ```
 
-The `strftime()` formats `%d`, `%e`, `%f`, `%F`, `%H`, `%I`, `%j`, `%J`, `%k`, `%l`, `%m`, `%M`, `%p`, `%P`, `%R`, `%s`, `%S`, `%T`, `%u`, `%w`, `%W`, `%Y`, and `%%` are supported.
+When a month or year shift lands on a day that does not exist, the `'ceiling'` modifier rolls over into the next month and the `'floor'` modifier stays on the last day of the month. `'ceiling'` is the default:
+
+```sql
+SELECT date('2024-01-31', '+1 month', 'ceiling');   -- 2024-03-02
+SELECT date('2024-01-31', '+1 month', 'floor');     -- 2024-02-29
+```
+
+The `strftime()` formats `%d`, `%e`, `%f`, `%F`, `%g`, `%G`, `%H`, `%I`, `%j`, `%J`, `%k`, `%l`, `%m`, `%M`, `%p`, `%P`, `%R`, `%s`, `%S`, `%T`, `%u`, `%U`, `%V`, `%w`, `%W`, `%Y`, and `%%` are supported. `%G`, `%g`, and `%V` are the ISO 8601 year and week, and `%U` is the week of the year with Sunday as the first day:
+
+```sql
+SELECT strftime('%G-W%V', '2021-01-03');   -- 2020-W53
+```
 
 ## Statement features
 
@@ -79,7 +94,28 @@ The following SQLite features are available and need no special configuration:
 
 `CREATE TEMP TABLE` is not supported. For other unsupported statements, see [Connection settings](/database/sql-extensions/connection-settings#unsupported-statements).
 
+## Numeric literals
+
+An underscore can separate the digits of a numeric literal. It must sit between two digits, so two underscores in a row are rejected:
+
+```sql
+SELECT 1_000_000;   -- 1000000
+SELECT 0xFF_FF;     -- 65535
+SELECT 1_000.5;     -- 1000.5
+```
+
+## Triggers
+
+The message of [`RAISE()`](https://www.sqlite.org/lang_createtrigger.html#raise) can be any expression, not only a string literal:
+
+```sql
+CREATE TRIGGER orders_check BEFORE INSERT ON orders
+BEGIN
+  SELECT RAISE(ABORT, 'bad value: ' || NEW.total) WHERE NEW.total < 0;
+END;
+```
+
 ## Not available
 
-- Features added in SQLite 3.46 or later. This includes `json_pretty()`, the `'ceiling'` and `'floor'` date modifiers, and the `%G`, `%g`, `%U`, and `%V` `strftime()` formats. The modifiers and formats return `NULL`.
+- Functions added after SQLite 3.47: `unistr()`, `if()`, and `iif()` with two arguments or with more than three. They are rejected with a `no such function` or `wrong number of arguments` error.
 - `sqlite_offset()`

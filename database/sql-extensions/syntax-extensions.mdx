@@ -15,7 +15,15 @@ Change a column's type, `NOT NULL`, `DEFAULT`, `CHECK`, `COLLATE`, or `REFERENCE
 ALTER TABLE users ALTER COLUMN score TO score TEXT NOT NULL DEFAULT '';
 ```
 
-A new `CHECK` or `NOT NULL` constraint applies to later writes only, and existing rows are not validated. The statement cannot rename the column and cannot add a `UNIQUE` constraint.
+The statement replaces the whole definition of the column and rewrites no rows. A new `CHECK` or `NOT NULL` constraint applies to later writes only, and existing rows are not validated. The statement cannot rename the column and cannot add a `UNIQUE` constraint.
+
+Because no row is rewritten, a change that would alter what existing rows read is rejected:
+
+- A `COLLATE` change on a column that an index depends on. This includes a `UNIQUE` or `PRIMARY KEY` column and a column used in the `WHERE` clause of a partial index.
+- A `DEFAULT` or type change on a column that was added with `ADD COLUMN` after rows existed. Those rows read the default. To allow the change, run `UPDATE users SET score = score` first. This stores the value in each row.
+- A type change on a `REAL` column that holds whole numbers such as `5.0`.
+- A type change that gives a new affinity to an indexed column of a table that has rows.
+- A change to the expression of a generated column whose values are stored or indexed.
 
 <Warning>
   Do not add `AUTOINCREMENT` to a column with `ALTER COLUMN`. Declare

@@ -4,9 +4,9 @@ sidebarTitle: Overview
 description: The virtual table modules, SQL functions, syntax extensions, and connection settings that every Bunny Database exposes beyond standard SQLite.
 ---
 
-Bunny Database is built on libSQL, a fork of SQLite. Every database runs the same SQLite 3.45.1 core and exposes the same set of extra modules, functions, and syntax on top of it. There is nothing to enable: everything in this section is available on every database and every connection, and nothing can be added or removed per database.
+Bunny Database is built on libSQL, a fork of SQLite. Every database runs the same SQLite 3.47.0 core and exposes the same set of extra modules, functions, and syntax on top of it. There is nothing to enable: everything in this section is available on every database and every connection, and nothing can be added or removed per database.
 
-Anything that SQLite added after version 3.45 is not available. See [Core functions](/database/sql-extensions/core-functions#not-available) for the specifics.
+Functions that SQLite added after version 3.47 are not available. See [Core functions](/database/sql-extensions/core-functions#not-available) for the specifics.
 
 ## Extensions
 
@@ -63,4 +63,4 @@ Two functions report on the current connection:
 
 ## Standard SQLite features
 
-The standard SQLite 3.45 scalar, aggregate, window, and date and time functions are all available, along with `STRICT` tables, `RETURNING`, `UPSERT`, generated columns, and common table expressions. See [Core functions](/database/sql-extensions/core-functions) for the full list and what is missing.
+The standard SQLite 3.47 scalar, aggregate, window, and date and time functions are all available, along with `STRICT` tables, `RETURNING`, `UPSERT`, generated columns, and common table expressions. See [Core functions](/database/sql-extensions/core-functions) for the full list and what is missing.

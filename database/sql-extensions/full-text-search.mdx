@@ -31,6 +31,22 @@ The `unicode61` (default), `ascii`, `porter`, and `trigram` tokenizers are avail
 
 Contentless and external-content tables, `detail=`, `columnsize=`, `prefix=`, and `UNINDEXED` columns all work as documented upstream.
 
+On a contentless table, `contentless_unindexed=1` stores the values of the `UNINDEXED` columns, so they can be read back. The indexed columns still read `NULL`:
+
+```sql
+CREATE VIRTUAL TABLE notes USING fts5(body, author UNINDEXED, content='', contentless_unindexed=1);
+```
+
+`locale=1` stores a locale with each value. Set it with `fts5_locale(locale, text)` and read it with `fts5_get_locale(table, column_index)`. A value inserted without `fts5_locale()` has a `NULL` locale. The built-in tokenizers ignore the locale, so it does not change which rows match:
+
+```sql
+CREATE VIRTUAL TABLE docs USING fts5(body, locale=1);
+
+INSERT INTO docs (body) VALUES (fts5_locale('en', 'hello world'));
+
+SELECT body, fts5_get_locale(docs, 0) FROM docs WHERE docs MATCH 'hello';   -- hello world, en
+```
+
 ## Match expressions
 
 `MATCH` expressions support terms, `"phrases"`, `prefix*`, `column:term`, `NEAR`, `AND`, `OR`, and `NOT`.
