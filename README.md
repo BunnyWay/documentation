@@ -1,3 +1,17 @@
+<div align="center">
+  <a href="https://bunny.net/docs">
+    <img src="https://raw.githubusercontent.com/BunnyWay/.github/main/profile/assets/cover.png" alt="bunny.net" width="100%" />
+  </a>
+
+  <p>
+    <a href="https://bunny.net/docs">Docs</a> ·
+    <a href="https://bunny.net/docs/api-reference">API Reference</a> ·
+    <a href="https://bunny.net/docs/changelog">Changelog</a> ·
+    <a href="https://discord.gg/bunnynet">Discord</a> ·
+    <a href="mailto:support@bunny.net">Support</a>
+  </p>
+</div>
+
 # bunny.net/docs
 
 Welcome to the [bunny.net docs](https://bunny.net/docs) repository. You'll find the source code for all product docs, API references, guides, and more.
