@@ -1,0 +1,87 @@
+---
+title: MilliCache Pro
+description: Cache full WordPress pages at the bunny.net edge with tag-based purging, and serve static assets from a Pull Zone, using the MilliCache Pro caching plugin.
+---
+
+[MilliCache Pro](https://www.millipress.com/millicache-pro/) is a full-page cache plugin for WordPress that stores pages in Redis or a compatible server. It integrates with bunny.net in two ways:
+
+- **[Full-page edge caching](https://www.millipress.com/docs/millicache-pro/02-modules/07-edge-cache)**: whole HTML pages are served from bunny.net, not only static files. Every page is tagged with a `CDN-Tag` header, and a content change purges exactly the affected pages at the edge.
+- **[Asset CDN](https://www.millipress.com/docs/millicache-pro/02-modules/08-cdn)**: static assets are rewritten to a Pull Zone hostname, as with other caching plugins. In advanced setups it runs next to edge caching, with one Pull Zone for pages and a second one for assets.
+
+Both are modules of the plugin. Before you start, [install MilliCache Pro](https://www.millipress.com/docs/millicache-pro/01-getting-started/20-installation) and activate your license.
+
+## Full-page edge caching
+
+Caching HTML at a CDN usually fails on invalidation: the CDN does not know when a post update makes a page stale. MilliCache Pro closes that gap. It sends the cache tags of each page in the `CDN-Tag` header and [purges by tag](/cdn/purge-cache#purge-by-tag) through the bunny.net API whenever content changes. A `Cache-Control: s-maxage` header, one hour at most by default, expires edge copies on their own if a purge never arrives.
+
+Only pages that MilliCache caches itself are stored at the edge. Everything it excludes, such as responses for logged-in visitors or URLs covered by a no-cache rule, is sent with `Cache-Control: private`.
+
+Sites with an international audience benefit most: visitors far from the origin receive the HTML from a nearby bunny.net location, without a round trip to the server.
+
+Because the Pull Zone fronts the whole site, static assets are cached at the edge as well. No separate asset setup is needed, though a [second Pull Zone for assets](#asset-cdn) is supported.
+
+<Steps>
+  <Step title="Create a Pull Zone">
+    Log in to your [bunny.net dashboard](https://dash.bunny.net) and [create a Pull Zone](/cdn/quickstart) for your WordPress site. Your site's hostname will point at this Pull Zone later, so the origin has to stay reachable without it, for example through the [server's IP address](/cdn/edge-rules/ip-origin).
+  </Step>
+  <Step title="Configure caching">
+    Open the Pull Zone and click **Caching**:
+
+    - Turn off [Smart Cache](/cdn/smart-cache). While it is on, bunny.net never caches `text/html` responses.
+    - Set **Cache expiration time** to **Respect origin Cache-Control**.
+    - Turn off **Strip response cookies**, so WordPress login cookies reach the browser.
+    - Under [Vary Cache](/cdn/vary-cache), enable **URL Query String**, so search results and paginated pages are cached separately. Leave the request header option off, because it limits purging to full Pull Zone purges.
+    - Leave [Perma-Cache](/cdn/perma-cache) off on this Pull Zone. Tag-based purging is not supported with it. A separate Pull Zone for assets can use Perma-Cache.
+  </Step>
+  <Step title="Bypass the cache for logged-in visitors">
+    bunny.net does not look at cookies when it serves a stored page. Add an [Edge Rule](/cdn/edge-rules) with the action **Override Cache Time** set to `0` seconds and a **Request Header** condition on the `Cookie` header that matches any of `*wordpress_logged_in_*`, `*wp-postpass_*`, or `*comment_author_*`. The last one is only needed on sites with comments. A site that defines its own login cookie name needs that name in place of `wordpress_logged_in_`.
+  </Step>
+  <Step title="Connect MilliCache Pro">
+    In your WordPress admin, go to **Settings → MilliCache → Modules** and open **Edge Cache**. On a multisite network, the page is in the Network Admin. Select **bunny.net** as the provider, enter your account [API key](/api-reference/authentication#find-your-api-key) and the numeric ID of the Pull Zone, then click **Test connection**. To get the ID, open the three-dot menu at the top right of the Pull Zone, or next to it in the Pull Zone list, and select **Copy Pull Zone ID**.
+
+    <Frame>
+      ![MilliCache Pro Edge Cache settings with bunny.net as the provider](/images/integrations/wordpress/millicache-pro-edge-cache.png)
+    </Frame>
+
+    A **Connected** badge confirms that the Pull Zone is reachable. The test also reports Pull Zone settings that conflict with edge caching.
+  </Step>
+  <Step title="Route your site through the Pull Zone">
+    Add your site's hostname to the Pull Zone as a [custom hostname](/cdn/custom-hostname), enable SSL for it, and point its DNS at the Pull Zone. Then switch on the **Edge Cache** module and click **Save Settings**.
+  </Step>
+  <Step title="Verify the integration">
+    Open a page in an Incognito/Private Browsing window, reload it once, and inspect its response headers in the browser's Developer Tools. A `CDN-Cache: HIT` header on the HTML document confirms the page is served from the edge.
+  </Step>
+</Steps>
+
+Your WordPress pages are now served from the bunny.net edge and purged automatically when their content changes.
+
+For all settings, multisite setups, and WP-CLI commands, see the [MilliCache Pro Edge Cache documentation](https://www.millipress.com/docs/millicache-pro/02-modules/07-edge-cache).
+
+## Asset CDN
+
+The Asset CDN module rewrites the URLs of static assets to a Pull Zone hostname. It covers two setups:
+
+- **Separate Pull Zones for pages and assets**: an advanced setup in which the Edge Cache Pull Zone serves the HTML pages and a second Pull Zone serves the static assets. Both modules run side by side, and each Pull Zone has its own configuration. Perma-Cache, for example, can be enabled on the asset Pull Zone only.
+- **Assets only**: the site itself is not routed through bunny.net, and only static assets are served from a Pull Zone.
+
+<Steps>
+  <Step title="Create a Pull Zone for assets">
+    Create a Pull Zone with your WordPress site as the origin, as described in [How to create your first Pull Zone](/cdn/quickstart). With Edge Cache in use, this is a second Pull Zone next to the one that fronts the site.
+  </Step>
+  <Step title="Add CORS headers for fonts">
+    Open the Pull Zone's **Headers** settings and make sure the font extensions `woff2`, `woff`, `ttf`, `otf`, and `eot` are listed for CORS. Web fonts load from the Pull Zone hostname and fail without them.
+  </Step>
+  <Step title="Configure the CDN hostname">
+    In your WordPress admin, go to **Settings → MilliCache → Modules** and open **Asset CDN**. Enter the hostname of the asset Pull Zone, or a [custom hostname](/cdn/custom-hostname) pointing at it, in the **CDN hostname** field. Switch on the module and click **Save Settings**.
+
+    <Frame>
+      ![MilliCache Pro Asset CDN settings with a Pull Zone hostname](/images/integrations/wordpress/millicache-pro-asset-cdn.png)
+    </Frame>
+
+  </Step>
+  <Step title="Verify the integration">
+    Open your site in an Incognito/Private Browsing window. In the browser's Developer Tools, open the **Sources** panel. You should see static assets being served from your CDN hostname.
+  </Step>
+</Steps>
+
+For all settings, such as included directories, file extensions, and exclusions, see the [MilliCache Pro Asset CDN documentation](https://www.millipress.com/docs/millicache-pro/02-modules/08-cdn).

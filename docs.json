@@ -1159,7 +1159,8 @@
                 "group": "Third-Party Plugins",
                 "pages": [
                   "integrations/wordpress/wp-rocket",
-                  "integrations/wordpress/w3-total-cache"
+                  "integrations/wordpress/w3-total-cache",
+                  "integrations/wordpress/millicache-pro"
                 ]
               }
             ]
