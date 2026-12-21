@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-21">
+  ## Scoped API keys in the cPanel plugin
+
+  The bunny.net cPanel plugin now works with a [scoped API key](/account/scoped-api-keys) in place of your account API key. Grant the key the DNS zone, Pull Zone, and Shield permissions the plugin needs, and nothing else.
+
+  Version 0.4.1 also adds the `ALLOW_EXISTING_DNS_ZONES` setting, which lets the plugin add a domain whose DNS zone already exists at bunny.net. The plugin now stops CDN setup when a Pull Zone update fails. [Learn more](/integrations/cpanel/scoped-api-key)
+</Update>
+
 <Update label="2026-12-17" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield rules for PHP session disclosure and MySQL SQL injection
 
