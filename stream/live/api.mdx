@@ -223,6 +223,40 @@ The `status` field on the live stream object itself moves through the stream's l
 | `6` | VodProcessing | Ended and currently processing the VOD output. |
 | `7` | Error | An error occurred during ingest or live publishing. |
 
+## Monitor the ingest bitrate
+
+Poll `GET /library/{libraryId}/live/{streamId}/current-bitrate` to show the bitrate your encoder is sending. It returns the latest sample from the primary ingest and from the backup ingest separately, so you can watch both inputs.
+
+```bash
+curl --url "https://video.bunnycdn.com/library/$BUNNY_LIBRARY_ID/live/$STREAM_ID/current-bitrate" \
+  --header "AccessKey: $BUNNY_API_KEY"
+```
+
+```json
+{
+  "primary": {
+    "dateTime": "2026-01-15T18:03:44Z",
+    "value": 5535.47
+  },
+  "backup": null
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `primary` | The latest sample from the encoder publishing to the primary ingest URL, or `null` if it sent none in the last 60 seconds. |
+| `backup` | The latest sample from the encoder publishing to the backup ingest URL, or `null` if it sent none in the last 60 seconds. |
+| `dateTime` | The UTC time of the sample. |
+| `value` | The bitrate, in kilobits per second (kbps). |
+
+When no encoder is publishing, both fields are `null` and the response is still `200`. A `404` means the live stream doesn't exist.
+
+<Note>
+  `primary` and `backup` follow the ingest URL each encoder publishes to, not which input viewers are watching. If the primary encoder disconnects and playback switches to the backup, `primary` becomes `null` and `backup` keeps reporting. The `primaryLive` and `backupLive` fields in [the stream status](#check-the-stream-status) can show a different assignment after such a switch.
+</Note>
+
+Samples arrive a few seconds late, in batches. For a graph over time, use `GET /library/{libraryId}/live/{streamId}/bitrate-history` with `startTime` and `endTime`. It returns the same `primary` and `backup` inputs, each as a list of points averaged over fixed-width buckets.
+
 ## Manage the stream
 
 Update a live stream with `PATCH /library/{libraryId}/live/{streamId}`. Send only the fields you want to change: fields you leave out keep their current value. To remove a value, such as a `scheduledStartTime` or `scheduledEndTime`, send it as `null`.
@@ -316,5 +350,5 @@ All paths are relative to `https://video.bunnycdn.com` and require the `AccessKe
 | `GET` | `/library/{libraryId}/live/{streamId}/thumbnails` | List recent generated thumbnails (`limit`, `from`, `to`). |
 | `POST` | `/library/{libraryId}/live/{streamId}/thumbnail` | Set a custom thumbnail (upload or `thumbnailUrl`). |
 | `DELETE` | `/library/{libraryId}/live/{streamId}/thumbnail` | Remove the custom thumbnail. |
-| `GET` | `/library/{libraryId}/live/{streamId}/current-bitrate` | Get the latest ingest bitrate. May return `404` during the closed preview (see [Known issues](/stream/live/pricing-and-limits#known-issues)). |
+| `GET` | `/library/{libraryId}/live/{streamId}/current-bitrate` | Get the latest bitrate from the primary and backup ingest. See [Monitor the ingest bitrate](#monitor-the-ingest-bitrate). |
 | `GET` | `/library/{libraryId}/live/{streamId}/bitrate-history` | Get ingest bitrate history (`startTime`, `endTime`). |
