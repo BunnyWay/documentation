@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-21" tags={["Stream","(Improvement)"]}>
+  ## Primary and backup ingest bitrate for Bunny Stream Live
+
+  The `current-bitrate` endpoint for Bunny Stream Live now returns the latest bitrate sample from the primary ingest and from the backup ingest separately, so you can monitor both encoders. Each field is `null` when its encoder sent nothing in the last 60 seconds. The endpoint previously returned a single value, so update any code that reads the old response.
+
+  We've also fixed `current-bitrate` returning `404` while a stream is live. [Learn more](/stream/live/api#monitor-the-ingest-bitrate)
+</Update>
+
 <Update label="2026-12-17" tags={["Shield","(Improvement)"]}>
   ## Bunny Shield rules for PHP session disclosure and MySQL SQL injection
 
