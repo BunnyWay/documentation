@@ -2356,6 +2356,11 @@
       "permanent": true
     },
     {
+      "source": "/cdn/dns",
+      "destination": "/dns",
+      "permanent": true
+    },
+    {
       "source": "/dns-dnssec",
       "destination": "/dns/dnssec",
       "permanent": true
