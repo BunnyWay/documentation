@@ -8,7 +8,6 @@
     <a href="https://bunny.net/docs/api-reference">API Reference</a> ·
     <a href="https://bunny.net/docs/changelog">Changelog</a> ·
     <a href="https://discord.gg/bunnynet">Discord</a> ·
-    <a href="https://github.com/BunnyWay/documentation/issues">Issues</a> ·
     <a href="mailto:support@bunny.net">Support</a>
   </p>
 </div>
