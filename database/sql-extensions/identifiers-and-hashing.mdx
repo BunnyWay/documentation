@@ -29,12 +29,17 @@ SELECT uuid_str('{550E8400-E29B-41D4-A716-446655440000}');
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `sha3(x [, size])`         | SHA-3 hash of `x`. `size` is 224, 256 (default), 384, or 512. `sha3(NULL)` returns `NULL`.               |
 | `sha3_query(sql [, size])` | SHA-3 hash over the complete result of a read-only SQL statement. A write statement is rejected.         |
+| `sha3_agg(x [, size])`     | Aggregate. SHA-3 hash over the values of a group, in the order they arrive. Returns `NULL` for no rows.  |
 
 ```sql
 SELECT hex(sha3('abc', 256));
 -- 3A985DA74FE225B2045C172D6BD390BD855F086E3E9D525B46BFE24511431532
 
 SELECT hex(sha3_query('SELECT * FROM orders ORDER BY id'));
+
+SELECT hex(sha3_agg(total)) FROM (SELECT total FROM orders ORDER BY id);
 ```
 
 `sha3_query()` is useful for detecting whether a table's contents have changed between two points in time.
+
+`sha3_agg()` takes the same `size` values as `sha3()`. The order and the type of the values change the hash, so `1` and `'1'` hash differently, and a `NULL` value is hashed too. Sort the rows in a subquery to get a stable result.

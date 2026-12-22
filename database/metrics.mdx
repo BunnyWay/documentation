@@ -37,10 +37,16 @@ Track the number of database rows read and written over time. This metric helps 
   ![Rows Read and Written](/images/database/metrics/rows-read-written.png)
 </Frame>
 
-| Metric       | Description                                                              |
-| ------------ | ------------------------------------------------------------------------ |
-| Rows Read    | Total number of rows retrieved by `SELECT` queries                       |
-| Rows Written | Total number of rows affected by `INSERT`, `UPDATE`, `DELETE` operations |
+| Metric       | Description                                     |
+| ------------ | ----------------------------------------------- |
+| Rows Read    | Total number of rows read by your statements    |
+| Rows Written | Total number of rows written by your statements |
+
+Both metrics count every statement, including statements other than `SELECT`, `INSERT`, `UPDATE`, and `DELETE`:
+
+- Rows read or written by SQL that a statement runs internally are included.
+- A statement that fails while it runs counts the rows it read and wrote before the failure, including writes that are rolled back. It also counts as a query.
+- A statement that is rejected before it runs, such as one that names a missing table, counts no rows and is not a query.
 
 High read counts may indicate opportunities for caching or query optimization. Sudden spikes in writes may indicate bulk operations or potential issues worth investigating.
 

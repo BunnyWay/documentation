@@ -18,6 +18,7 @@ Every scalar function that returns JSON has a `jsonb_` sibling, such as `jsonb_s
 | `json_quote(x)`                                | Converts a SQL value to its JSON representation. A blob that is not valid JSONB is an error.                                          |
 | `json_valid(x [, flags])`                      | 1 if `x` is valid, otherwise 0. `flags` selects the format: 1 for JSON, 2 for JSON5, 4 or 8 for JSONB.                          |
 | `json_error_position(x)`                       | Position of the first syntax error, or 0 if the input is valid.                                                                 |
+| `json_pretty(x [, indent])`                    | Formats JSON over several lines. Each level is indented by four spaces, or by the `indent` text.                                |
 
 ```sql
 SELECT json_object('id', 1, 'tags', json_array('a', 'b'));
@@ -26,6 +27,11 @@ SELECT json_object('id', 1, 'tags', json_array('a', 'b'));
 SELECT json_valid('{a:1}');      -- 0
 SELECT json_valid('{a:1}', 2);   -- 1 (valid JSON5)
 SELECT json_error_position('[1,2');   -- 5
+
+SELECT json_pretty('{"a":1}', '  ');
+-- {
+--   "a": 1
+-- }
 ```
 
 `json()` accepts [JSON5](https://json5.org) input, such as unquoted keys, single quotes, comments, hex numbers, and trailing commas, and returns canonical JSON:
@@ -54,7 +60,7 @@ FROM events;
 
 A path must start with `$`. Use `[#-1]` to index from the end of an array.
 
-Wrap keys that contain spaces or punctuation in double quotes, as in `$."key with spaces"`. The operators also accept a bare key or array index on the right, such as `data -> 'user'` or `data -> 1`. A missing path returns `NULL`.
+Wrap keys that contain spaces or punctuation in double quotes, as in `$."key with spaces"`. The operators also accept a bare key or array index on the right, such as `data -> 'user'` or `data -> 1`. A bare string is always a key, even when it looks like a number: `data ->> '1'` reads the key `"1"` of an object and returns `NULL` on an array. A negative index counts from the end of an array, so `data ->> -1` is the last element. A missing path returns `NULL`.
 
 ## Modify
 
@@ -94,7 +100,11 @@ FROM orders
 GROUP BY customer_id;
 ```
 
-`ORDER BY` inside the aggregate, such as `json_group_array(x ORDER BY x)`, is rejected as a parse error. Sort the rows in a subquery first instead.
+`ORDER BY` inside the aggregate sets the order of the collected values:
+
+```sql
+SELECT json_group_array(order_id ORDER BY order_id DESC) FROM orders;   -- [3,2,1]
+```
 
 ## Table-valued functions
 
@@ -125,6 +135,3 @@ CREATE INDEX events_user_id_idx ON events (data ->> '$.user.id');
 SELECT * FROM events WHERE data ->> '$.user.id' = 42;
 ```
 
-## Not available
-
-`json_pretty()` was added in SQLite 3.46 and is not available.

@@ -19,7 +19,7 @@ Replicas accept reads and writes, but all writes are proxied to the primary. If 
 
 All writes are executed on the primary database. Replicas forward write operations to the primary and do not execute writes locally.
 
-If the primary is changing during a write operation, the request may take longer to complete. A 60-second timeout applies, and the write should complete once the new primary is established.
+If the primary is changing during a write operation, the request may take longer to complete. When the response includes a `Retry-After` header, wait that long before you retry the write.
 
 ## Commit semantics
 
