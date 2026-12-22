@@ -442,6 +442,7 @@
                   {
                     "group": "Apps",
                     "pages": [
+                      "magic-containers/guides/docker-in-docker",
                       "magic-containers/guides/wordpress"
                     ]
                   },
