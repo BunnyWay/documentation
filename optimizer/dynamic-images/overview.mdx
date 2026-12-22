@@ -131,6 +131,28 @@ https://yourzone.b-cdn.net/image.jpg?aspect_ratio=16:9&gamma=10&saturation=10&fo
   </Card>
 </CardGroup>
 
+## Use with a framework
+
+Your framework's image component already builds a responsive `srcset`. Point it at Bunny Optimizer and each width becomes a Dynamic Images URL, resized at the edge.
+
+<CardGroup cols={3}>
+  <Card title="Next.js" icon="/logo/frameworks/nextjs.svg" href="/optimizer/dynamic-images/frameworks/nextjs">
+    A custom `next/image` loader
+  </Card>
+  <Card title="Astro" icon="/logo/frameworks/astro.svg" href="/optimizer/dynamic-images/frameworks/astro">
+    A custom image service for `<Image>` and `<Picture>`
+  </Card>
+  <Card title="Nuxt" icon="/logo/frameworks/nuxt.svg" href="/optimizer/dynamic-images/frameworks/nuxt">
+    A custom Nuxt Image provider
+  </Card>
+  <Card title="SvelteKit" icon="/logo/frameworks/svelte.svg" href="/optimizer/dynamic-images/frameworks/sveltekit">
+    An image component with a responsive `srcset`
+  </Card>
+  <Card title="Angular" icon="/logo/frameworks/angular.svg" href="/optimizer/dynamic-images/frameworks/angular">
+    A custom `NgOptimizedImage` loader
+  </Card>
+</CardGroup>
+
 ## Transformation order
 
 When combining multiple parameters, transformations are applied in a specific order:
