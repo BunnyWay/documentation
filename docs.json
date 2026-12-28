@@ -442,6 +442,7 @@
                   {
                     "group": "Apps",
                     "pages": [
+                      "magic-containers/guides/nginx-s3-config",
                       "magic-containers/guides/mount-s3",
                       "magic-containers/guides/wordpress"
                     ]
