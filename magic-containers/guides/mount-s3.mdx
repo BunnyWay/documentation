@@ -35,7 +35,14 @@ exec unshare --user --map-root-user --mount sh -ec '
 
     `unshare` creates private user and mount namespaces inside the [sandbox](/magic-containers/sandbox#fuse-mounts). Keep your start command inside the quotes. Your app can only see the mount if it runs in the same mount namespace as rclone.
 
-    With `--vfs-cache-mode full`, rclone caches file data on disk. The cache counts toward your container's [ephemeral storage limit](/magic-containers/ephemeral-storage).
+    <Note>
+      You can mount a bucket larger than 10 GiB. rclone downloads data as your app reads it.
+
+      - Use `--vfs-cache-mode off` if your app reads each file once. rclone reads directly from S3 without caching file data on disk.
+      - Keep `--vfs-cache-mode full` if your app reads the same data repeatedly. rclone can serve later reads from its disk cache.
+
+      The cache shares your container's [10 GiB ephemeral storage limit](/magic-containers/ephemeral-storage) with other local files. If the container exceeds the limit, Magic Containers restarts the pod.
+    </Note>
 
   </Step>
   <Step title="Update your image">
