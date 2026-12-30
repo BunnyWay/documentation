@@ -1,0 +1,94 @@
+---
+title: "Use Bunny Optimizer with Angular"
+sidebarTitle: "Angular"
+description: "Serve Angular's NgOptimizedImage through Bunny Optimizer with a custom image loader, so images resize at the edge."
+---
+
+import Prerequisites from "/snippets/optimizer/framework-prerequisites.mdx";
+
+Add a custom image loader to Angular, and Bunny Optimizer resizes and converts every `NgOptimizedImage` at the edge. Angular still builds the `srcset`, and the loader turns each width into a [Dynamic Images](/optimizer/dynamic-images/overview) URL.
+
+## Prerequisites
+
+<Prerequisites />
+
+## Quickstart
+
+<Steps>
+  <Step title="Add the loader">
+    Create `src/app/bunny-loader.ts`. If your Pull Zone only serves assets and images, set `CDN_URL` to its URL. Leave it empty when the Pull Zone serves your whole site, and the loader keeps image paths relative.
+
+    ```ts src/app/bunny-loader.ts
+    import type { ImageLoaderConfig } from "@angular/common";
+    import { isDevMode } from "@angular/core";
+
+    const CDN_URL = "";
+
+    export function bunnyLoader({ src, width }: ImageLoaderConfig): string {
+      // Optimizer can't reach your machine, so dev serves the original image.
+      if (isDevMode()) return src;
+
+      // Optimizer only resizes files on your own Pull Zone: paths on this site, or URLs on the CDN.
+      const origin = new URL(CDN_URL || "http://localhost").origin;
+      const url = new URL(src, origin);
+      if (url.origin !== origin || url.pathname.toLowerCase().endsWith(".svg")) return src;
+
+      // Params already on src, like ?aspect_ratio=1:1, win.
+      const params = { width, quality: 75 };
+      const added = Object.entries(params).filter(([name, value]) => value && !url.searchParams.has(name));
+      // Written by hand, since URLSearchParams would encode the colon in 1:1.
+      url.search = [url.search.slice(1), ...added.map(([name, value]) => `${name}=${value}`)].filter(Boolean).join("&");
+
+      return CDN_URL ? url.href : url.pathname + url.search;
+    }
+    ```
+
+  </Step>
+
+  <Step title="Provide the loader">
+    Add the loader to your app's providers in `src/app/app.config.ts`.
+
+    ```ts src/app/app.config.ts
+    import { IMAGE_LOADER } from "@angular/common";
+    import type { ApplicationConfig } from "@angular/core";
+
+    import { bunnyLoader } from "./bunny-loader";
+
+    export const appConfig: ApplicationConfig = {
+      providers: [
+        // ...your other providers
+        { provide: IMAGE_LOADER, useValue: bunnyLoader },
+      ],
+    };
+    ```
+
+  </Step>
+
+  <Step title="Use NgOptimizedImage">
+    Import `NgOptimizedImage` in your component and give each image an `ngSrc`:
+
+    ```html
+    <img ngSrc="/images/landscape.jpg" width="1568" height="822" sizes="100vw" priority alt="A landscape" />
+    ```
+
+  </Step>
+
+  <Step title="Check it works">
+    Run `ng build` and deploy your app. Every `srcset` URL carries `?width=` and `?quality=`, and in development the loader serves the original images because Optimizer can't reach your machine.
+
+    To confirm Optimizer converts the image, request one with WebP in the `Accept` header and look for `image/webp`:
+
+    ```bash
+    curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
+    ```
+
+  </Step>
+</Steps>
+
+## Crop an image
+
+Put [cropping](/optimizer/dynamic-images/cropping) parameters on `ngSrc`. The loader keeps them and adds a width for each `srcset` entry.
+
+```html
+<img ngSrc="/images/landscape.jpg?aspect_ratio=1:1" width="400" height="400" alt="A square crop" />
+```

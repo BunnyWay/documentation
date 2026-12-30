@@ -1,0 +1,181 @@
+---
+title: "Use Bunny Optimizer with Astro"
+sidebarTitle: "Astro"
+description: "Serve Astro's Image and Picture components through Bunny Optimizer with a custom image service, so each image resizes at the edge and your build skips the work."
+---
+
+import Prerequisites from "/snippets/optimizer/framework-prerequisites.mdx";
+
+Add a custom image service to Astro, and Bunny Optimizer resizes, crops, and converts every `<Image>` and `<Picture>` at the edge. Astro still works out the `srcset`, and the service turns each width into a [Dynamic Images](/optimizer/dynamic-images/overview) URL, so nothing is resized at build time.
+
+## Prerequisites
+
+<Prerequisites />
+
+## Quickstart
+
+<Steps>
+  <Step title="Add the image service">
+    Create `src/bunny-image-service.ts`. It spreads Astro's `baseService` and replaces `getURL`, so Astro keeps its own sizing logic and only the image URL changes.
+
+    ```ts src/bunny-image-service.ts
+    import type { ExternalImageService, ImageTransform } from "astro";
+    import { baseService } from "astro/assets";
+
+    const base = baseService as Required<typeof baseService>;
+
+    // Astro's own presets, so quality="high" means the same here.
+    const QUALITY_PRESETS: Record<string, number> = { low: 25, mid: 50, high: 80, max: 100 };
+    const FORMATS: Record<string, string> = { avif: "avif", webp: "webp", jpeg: "jpeg", jpg: "jpeg", png: "png", gif: "gif" };
+    // These fit the image inside the box. Optimizer can't stretch, so every other fit crops like cover.
+    const FITS_INSIDE = ["contain", "inside", "scale-down"];
+
+    const service: ExternalImageService<{ baseURL?: string }> = {
+      ...baseService,
+
+      // Astro gives every image WebP unless it names a format. Without one, Optimizer serves each browser
+      // the best format it accepts, so the default is dropped.
+      validateOptions(options, imageConfig, logger) {
+        const named = options.format;
+        const validated = base.validateOptions(options, imageConfig, logger);
+        const withFormat = (result: ImageTransform) =>
+          named || result.format === "svg" ? result : { ...result, format: undefined };
+
+        return validated instanceof Promise ? validated.then(withFormat) : withFormat(validated);
+      },
+
+      getURL(options, imageConfig) {
+        const src = typeof options.src === "string" ? options.src : options.src.src;
+
+        // Optimizer can't reach your machine, so dev serves the original image.
+        if (import.meta.env.DEV) return src;
+
+        // Optimizer only resizes files on your own Pull Zone: paths on this site, or URLs on the CDN.
+        const origin = new URL(imageConfig.service.config?.baseURL || "http://localhost").origin;
+        const url = new URL(src, origin);
+        if (url.origin !== origin) return src;
+
+        // Optimizer serves SVGs as they are.
+        if (options.format !== "svg" && !url.pathname.toLowerCase().endsWith(".svg")) {
+          const original = typeof options.src === "string" ? undefined : options.src;
+          const params = {
+            ...resize(options, original),
+            quality: toQuality(options.quality),
+            format: options.format && FORMATS[options.format],
+          };
+
+          // Params already on src, like ?aspect_ratio=1:1, win.
+          const added = Object.entries(params).filter(([name, value]) => value && !url.searchParams.has(name));
+          // Written by hand, since URLSearchParams would encode the colon in 1:1.
+          url.search = [url.search.slice(1), ...added.map(([name, value]) => `${name}=${value}`)].filter(Boolean).join("&");
+        }
+
+        return origin === "http://localhost" ? url.pathname + url.search : url.href;
+      },
+    };
+
+    // A remote image's own format becomes its output format. Optimizer picks one per browser, so it's dropped.
+    service.getRemoteSize = async (url, imageConfig, logger) => {
+      const size = await base.getRemoteSize(url, imageConfig, logger);
+      return size.format === "svg" ? size : { ...size, format: undefined as unknown as typeof size.format };
+    };
+
+    export default service;
+
+    // With a width and a height, the image is cropped to their aspect ratio, from the edge `position` names.
+    function resize(options: ImageTransform, original?: { width: number; height: number }) {
+      const width = options.width && Math.round(options.width);
+      const height = options.height && Math.round(options.height);
+
+      if (!width || !height) return width ? { width } : { height };
+      if (options.fit && FITS_INSIDE.includes(options.fit)) return { width, height };
+
+      // A srcset width of an imported image that keeps its shape needs no crop.
+      if (original && Math.abs(width / height / (original.width / original.height) - 1) < 0.01) return { width };
+
+      const divisor = gcd(width, height);
+      return { width, aspect_ratio: `${width / divisor}:${height / divisor}`, crop_gravity: toGravity(options.position) };
+    }
+
+    // "top left" or "bottom-right" to Optimizer's northwest or southeast. Other positions crop from the center.
+    function toGravity(position = "") {
+      const words = position.toLowerCase().split(/[\s-]+/);
+      const vertical = words.includes("top") ? "north" : words.includes("bottom") ? "south" : "";
+      const horizontal = words.includes("left") ? "west" : words.includes("right") ? "east" : "";
+      return vertical + horizontal || undefined;
+    }
+
+    function toQuality(quality: ImageTransform["quality"] = 75) {
+      if (typeof quality === "string" && quality in QUALITY_PRESETS) return QUALITY_PRESETS[quality];
+      const value = Math.round(Number(quality));
+      return value >= 1 ? Math.min(100, value) : 75;
+    }
+
+    function gcd(a: number, b: number): number {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+    ```
+
+  </Step>
+
+  <Step title="Register the service">
+    Point `image.service` at the file in `astro.config.mjs`, and pass your Pull Zone URL as `baseURL`.
+
+    ```js astro.config.mjs
+    import { defineConfig } from "astro/config";
+
+    // Your Pull Zone URL when it serves only assets and images. Leave unset when it serves the whole site.
+    const cdn = process.env.CDN_URL;
+
+    export default defineConfig({
+      build: { assetsPrefix: cdn },
+      image: {
+        service: { entrypoint: "./src/bunny-image-service.ts", config: { baseURL: cdn } },
+      },
+    });
+    ```
+
+  </Step>
+
+  <Step title="Build your site">
+    If the Pull Zone serves your whole site, build as usual and the service keeps image paths relative.
+
+    If it only serves assets and images, set `CDN_URL` to the Pull Zone URL when you build:
+
+    ```bash
+    CDN_URL=https://myapp.b-cdn.net npm run build
+    ```
+
+  </Step>
+
+  <Step title="Check it works">
+    Open your site and inspect an image. Every `srcset` URL carries `?width=` and `?quality=`.
+
+    To confirm Optimizer converts the image, request one with WebP in the `Accept` header and look for `image/webp`:
+
+    ```bash
+    curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
+    ```
+
+  </Step>
+</Steps>
+
+## Crop and convert images
+
+Give an image a `width` and a `height` and the service adds [`aspect_ratio`](/optimizer/dynamic-images/cropping), so Optimizer crops it to that shape. `position` picks the edge Optimizer crops from, and `fit="contain"` keeps the whole image.
+
+```astro
+<Image src={landscape} alt="A square crop from the left" width={520} height={520} position="left" />
+```
+
+`<Picture formats>` asks for each format with [`format`](/optimizer/dynamic-images/formats). Leave `formats` off and Optimizer serves each browser the best format it accepts.
+
+```astro
+<Picture src={landscape} alt="A landscape" formats={["avif", "webp"]} />
+```
+
+## Cache images in `public`
+
+The Node adapter serves files in `public` with `max-age=0`, so the Pull Zone goes back to your server for them on every request. Import images from `src/assets` where you can. Astro gives them a hashed `/_astro` URL with a one-year cache header.
+
+For complete sites on the Node adapter, on Magic Containers, and as a static build on Bunny Storage, see the [Astro examples](https://github.com/BunnyWay/examples/tree/main/cdn).
