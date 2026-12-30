@@ -4,6 +4,14 @@ description: "Latest updates and improvements across bunny.net products."
 rss: true
 ---
 
+<Update label="2026-12-30" tags={["Magic Containers","(New)"]}>
+  ## Mount S3 buckets in Magic Containers with FUSE
+
+  Magic Containers exposes the `/dev/fuse` device inside the sandbox, so your app can mount a private S3 bucket as a read-only directory with `rclone mount`. It works with Bunny Storage, Amazon S3, and other S3-compatible services. Run the mount in private user and mount namespaces with `unshare`, because the sandbox doesn't grant `CAP_SYS_ADMIN`.
+
+  Use it to read files or load configuration, such as `nginx.conf`, from a storage zone without rebuilding your image. [Learn more](/magic-containers/guides/mount-s3)
+</Update>
+
 <Update label="2026-12-21" tags={["Database","(Improvement)"]}>
   ## Bunny Database now runs SQLite 3.47
 
