@@ -1,0 +1,157 @@
+---
+title: "Docker in Docker"
+description: "Run Docker inside a Magic Containers app to build images, start containers, and use Docker Compose."
+---
+
+import SignupInfo from "/snippets/magic-containers/signup-info.mdx";
+
+Run a Docker daemon inside your container, so your app can use `docker build`, `docker run`, and `docker compose`. This suits CI runners, build services, and apps that start containers on demand.
+
+If you only need a fixed set of services next to your app, such as a database, use a [multi-container](/magic-containers/multi-container) app instead.
+
+<SignupInfo />
+
+## Quickstart
+
+Magic Containers runs every app in a [gVisor sandbox](/magic-containers/sandbox) without privileged mode, so the stock `docker:dind` image doesn't start. The image below runs Docker in rootless mode, in its own namespaces.
+
+<Steps>
+  <Step title="Create the start script">
+    Save this file as `start-docker.sh`. It starts Docker, waits until Docker answers, and then runs your command.
+
+```bash start-docker.sh
+#!/bin/sh
+set -e
+
+export XDG_RUNTIME_DIR=/run
+# gVisor supports legacy iptables only. Docker uses it for service names in Compose.
+export PATH="/usr/local/sbin/.iptables-legacy:$PATH"
+
+rootlesskit --net=slirp4netns --mtu=1500 --disable-host-loopback \
+  --copy-up=/etc --port-driver=builtin \
+  unshare --pid --fork --kill-child --mount-proc sh -c '
+    ip link set tap0 mtu 1514
+    mkdir -p /var/lib/docker
+    mount -t tmpfs -o size=8G tmpfs /var/lib/docker
+    exec dockerd --rootless --host=unix:///var/run/docker.sock \
+      --data-root=/var/lib/docker --exec-root=/run/docker \
+      --storage-driver=overlay2 --feature containerd-snapshotter=false \
+      --iptables=false --ip6tables=false
+  ' &
+
+tries=0
+until docker info > /dev/null 2>&1; do
+  tries=$((tries + 1))
+  if [ "$tries" -ge 60 ]; then
+    echo "Docker did not start in 60 seconds" >&2
+    exit 1
+  fi
+  sleep 1
+done
+
+exec "$@"
+```
+
+    Docker keeps its images and containers in memory, up to the `size=8G` limit. Set it below the [memory limit](/magic-containers/limits) of your pod.
+
+  </Step>
+  <Step title="Create the Dockerfile">
+    Save this file as `Dockerfile` in the same directory:
+
+```dockerfile Dockerfile
+FROM docker:29-dind
+
+RUN apk add --no-cache rootlesskit shadow-uidmap slirp4netns util-linux-misc \
+ && echo "root:100000:65536" | tee /etc/subuid > /etc/subgid
+
+COPY start-docker.sh /usr/local/bin/start-docker.sh
+RUN chmod +x /usr/local/bin/start-docker.sh
+
+ENTRYPOINT ["start-docker.sh"]
+CMD ["docker", "run", "--rm", "-p", "8080:80", "nginx:alpine"]
+```
+
+    `CMD` starts an nginx container as a test. Replace it with your own command later.
+
+  </Step>
+  <Step title="Build and push the image">
+```bash
+docker build --platform linux/amd64 -t ghcr.io/<your-username>/docker-in-docker:latest .
+docker push ghcr.io/<your-username>/docker-in-docker:latest
+```
+
+    See [image registries](/magic-containers/image-registries) to connect a private registry.
+
+  </Step>
+  <Step title="Deploy the app">
+    [Deploy the image](/magic-containers/deploy) and add an [endpoint](/magic-containers/endpoints) with container port `8080`.
+
+    Open the endpoint URL. The nginx welcome page comes from the container that runs inside your container.
+
+  </Step>
+</Steps>
+
+## Run your own app
+
+Add your app to the Dockerfile and set `CMD` to its start command. Your app starts when Docker is ready, and reaches it through the default socket, `/var/run/docker.sock`.
+
+```dockerfile
+COPY my-app /usr/local/bin/my-app
+CMD ["my-app"]
+```
+
+## Publish ports
+
+Your app reaches a published port on `127.0.0.1`:
+
+```bash
+docker run -d -p 6379:6379 redis:7.2-alpine
+```
+
+An [endpoint](/magic-containers/endpoints) can also route to a published port, as in the quickstart. To keep a port private to your app, publish it on loopback: `-p 127.0.0.1:6379:6379`.
+
+## Access the internet
+
+Containers on a Docker bridge network, which is the default, can't reach the internet. Docker itself can, so `docker pull` works. Use the host network for a build or a container that needs outbound access:
+
+```bash
+docker build --network host -t my-image .
+docker run --rm --network host alpine wget -qO- https://example.com
+```
+
+In Docker Compose, set both options:
+
+```yaml compose.yaml
+services:
+  app:
+    build:
+      context: .
+      network: host
+    network_mode: host
+```
+
+Here, "host" is Docker's own network namespace. Containers on the host network share `127.0.0.1` with each other, but `-p` has no effect on them, and your app can't reach their ports.
+
+Compose services on a bridge network reach each other by service name.
+
+## Limits
+
+- **Storage**: images and containers are lost when your container restarts. They count toward the [memory](/magic-containers/limits) of the pod.
+- **Privileged containers**: `docker run --privileged` fails. This includes Buildx builders that use the `docker-container` driver.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="A build or a container can't resolve a host name">
+    The error is `bad address` or `Could not resolve host`. Add `--network host`. See [Access the internet](#access-the-internet).
+  </Accordion>
+  <Accordion title="error mounting sysfs: operation not permitted">
+    The container runs in privileged mode. Remove `--privileged`.
+  </Accordion>
+  <Accordion title="Docker did not start in 60 seconds">
+    Read the lines above this message in the [logs](/magic-containers/logs). The Docker daemon writes the cause there.
+  </Accordion>
+  <Accordion title="no space left on device">
+    The images and containers are larger than the `size` value in `start-docker.sh`. Increase it, or run `docker system prune -a` to remove unused images.
+  </Accordion>
+</AccordionGroup>
