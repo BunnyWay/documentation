@@ -2224,7 +2224,7 @@
     },
     {
       "source": "/stream-what-is-the-difference-between-standard-and-volume-tier-zones",
-      "destination": "/stream/storage-tiers",
+      "destination": "/stream/delivery-tiers",
       "permanent": true
     },
     {
@@ -2554,7 +2554,7 @@
     },
     {
       "source": "/stream-storage",
-      "destination": "/stream/storage-tiers",
+      "destination": "/stream/delivery-tiers",
       "permanent": true
     },
     {
@@ -3695,6 +3695,11 @@
     {
       "source": "/scripting/node/fs/node-fs",
       "destination": "/scripting/node-fs",
+      "permanent": true
+    },
+    {
+      "source": "/stream/storage-tiers",
+      "destination": "/stream/delivery-tiers",
       "permanent": true
     }
   ],
