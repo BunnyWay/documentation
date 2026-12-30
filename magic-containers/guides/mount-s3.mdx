@@ -1,0 +1,92 @@
+---
+title: "Mount a private S3 bucket with rclone"
+sidebarTitle: "S3 mounts with rclone"
+description: "Mount a private S3 bucket as a read-only directory when your Magic Containers app starts."
+---
+
+import SignupInfo from "/snippets/magic-containers/signup-info.mdx";
+import BunnyStorageS3Env from "/snippets/magic-containers/bunny-storage-s3-env.mdx";
+
+Use `rclone mount` to read files from a private S3 bucket in Magic Containers. The example mounts the bucket at `/mnt/s3` in read-only mode.
+
+<SignupInfo />
+
+## Quickstart
+
+<Steps>
+  <Step title="Create the startup script">
+    Save this script as `mount-s3.sh` next to your Dockerfile. Replace `private-bucket` with your bucket name and `/app/start` with your app's start command.
+
+```bash mount-s3.sh
+#!/bin/sh
+set -e
+
+mkdir -p /mnt/s3
+
+exec unshare --user --map-root-user --mount sh -ec '
+  rclone mount s3:private-bucket /mnt/s3 \
+    --read-only \
+    --daemon \
+    --daemon-wait 2s \
+    --vfs-cache-mode full
+
+  exec /app/start
+'
+```
+
+    `unshare` creates private user and mount namespaces inside the [sandbox](/magic-containers/sandbox#fuse-mounts). Keep your start command inside the quotes. Your app can only see the mount if it runs in the same mount namespace as rclone.
+
+    <Note>
+      You can mount a bucket larger than 10 GiB. rclone downloads data as your app reads it.
+
+      - Use `--vfs-cache-mode off` if your app reads each file once. rclone reads directly from S3 without caching file data on disk.
+      - Keep `--vfs-cache-mode full` if your app reads the same data repeatedly. rclone can serve later reads from its disk cache.
+
+      The cache shares your container's [10 GiB ephemeral storage limit](/magic-containers/ephemeral-storage) with other local files. If the container exceeds the limit, Magic Containers restarts the pod.
+    </Note>
+
+  </Step>
+  <Step title="Update your image">
+    Install `rclone`, `fuse3`, and `util-linux` in your image. This Dockerfile example uses Alpine Linux and sets the script as the entry point.
+
+```dockerfile Dockerfile
+RUN apk add --no-cache rclone fuse3 util-linux
+COPY mount-s3.sh /mount-s3.sh
+ENTRYPOINT ["sh", "/mount-s3.sh"]
+```
+
+    Build the image and push it to your [registry](/magic-containers/image-registries).
+
+  </Step>
+  <Step title="Configure bucket access">
+    When you [deploy the image](/magic-containers/deploy), set these [environment variables](/magic-containers/environment-variables) on your container. They define an [rclone S3 remote](https://rclone.org/s3/) named `s3`.
+
+    <Tabs>
+      <Tab title="Bunny Storage">
+        Use a [storage zone with S3 compatibility](/storage/s3#creating-a-storage-zone-with-s3-compatibility). Use the zone name as the bucket name in your script.
+
+        <BunnyStorageS3Env />
+      </Tab>
+      <Tab title="Amazon S3">
+        | Variable | Value |
+        | --- | --- |
+        | `RCLONE_CONFIG_S3_TYPE` | `s3` |
+        | `RCLONE_CONFIG_S3_PROVIDER` | `AWS` |
+        | `RCLONE_CONFIG_S3_REGION` | Your bucket's region, for example `us-east-1` |
+        | `RCLONE_CONFIG_S3_ACCESS_KEY_ID` | Your access key ID |
+        | `RCLONE_CONFIG_S3_SECRET_ACCESS_KEY` | Your secret access key |
+      </Tab>
+    </Tabs>
+
+    For another S3-compatible service, set `RCLONE_CONFIG_S3_PROVIDER` to `Other` and `RCLONE_CONFIG_S3_ENDPOINT` to the service's HTTPS endpoint.
+
+    Use credentials that can only list the bucket and read its objects. Keep them out of your image.
+
+  </Step>
+  <Step title="Check the mount">
+    Read a file from your app. For example, if your bucket contains `images/logo.png`, open `/mnt/s3/images/logo.png`.
+
+  </Step>
+</Steps>
+
+For an example, see [Mount Nginx configuration from Bunny Storage](/magic-containers/guides/nginx-s3-config).

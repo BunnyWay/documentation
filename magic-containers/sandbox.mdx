@@ -13,6 +13,12 @@ gVisor implements a subset of Linux system calls. While most common applications
 
 For a complete list of supported syscalls, see the [gVisor compatibility documentation](https://gvisor.dev/docs/user_guide/compatibility/linux/amd64/).
 
+## FUSE mounts
+
+Magic Containers exposes gVisor's `/dev/fuse` device inside the sandbox. It doesn't grant `CAP_SYS_ADMIN` by default, so a direct mount fails with `Operation not permitted`.
+
+Use `unshare` to create private user and mount namespaces. See [Mount a private S3 bucket with rclone](/magic-containers/guides/mount-s3).
+
 ## Ping and ICMP
 
 Outbound ICMP is allowed, so `ping` works from your containers. The sandbox does not grant the `CAP_NET_RAW` capability, so applications cannot open raw sockets. Instead, `ping` uses an unprivileged ICMP socket. This works for root and non-root users.

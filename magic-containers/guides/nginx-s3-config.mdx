@@ -1,0 +1,104 @@
+---
+title: "Mount Nginx configuration from Bunny Storage"
+sidebarTitle: "Nginx configuration on S3"
+description: "Run Nginx on Magic Containers with a read-only S3 mount and update nginx.conf without rebuilding your image."
+---
+
+import SignupInfo from "/snippets/magic-containers/signup-info.mdx";
+import BunnyStorageS3Env from "/snippets/magic-containers/bunny-storage-s3-env.mdx";
+
+Use [rclone](/magic-containers/guides/mount-s3) to mount your Bunny Storage zone at `/tmp/s3`. Nginx reads `/tmp/s3/nginx.conf` when your app starts.
+
+<SignupInfo />
+
+## Quickstart
+
+<Steps>
+  <Step title="Upload the Nginx configuration">
+    Use a [storage zone with S3 compatibility](/storage/s3#creating-a-storage-zone-with-s3-compatibility).
+    Save this file as `nginx.conf` and [upload it](/storage/dashboard#upload-files) to the root of your zone.
+    Limit write access to people who manage your Nginx configuration.
+
+```nginx nginx.conf
+pid /tmp/nginx.pid;
+error_log stderr;
+
+events {}
+
+http {
+    access_log off;
+    server {
+        listen 8080;
+        location / {
+            default_type text/plain;
+            return 200 "Hello from Bunny Storage\n";
+        }
+    }
+}
+```
+
+  </Step>
+  <Step title="Mount the zone and start Nginx">
+    Save this script as `mount-s3.sh`. It uses your Bunny Storage access key ID as the zone name.
+
+```bash mount-s3.sh
+#!/bin/sh
+set -e
+mkdir -p /tmp/s3
+
+exec unshare --user --map-current-user --keep-caps --mount sh -ec '
+  rclone mount "s3:$RCLONE_CONFIG_S3_ACCESS_KEY_ID" /tmp/s3 \
+    --read-only --daemon --daemon-wait 2s --vfs-cache-mode off
+
+  exec setpriv --ambient-caps=-all --inh-caps=-all \
+    nginx -c /tmp/s3/nginx.conf -g "daemon off;"
+'
+```
+
+    The script runs as the `nginx` user. `--keep-caps` keeps the permissions rclone needs inside the private namespaces. `setpriv` drops those permissions before Nginx starts.
+
+  </Step>
+  <Step title="Build and push the image">
+    Save this Dockerfile next to `mount-s3.sh`.
+
+```dockerfile Dockerfile
+FROM alpine:3
+RUN apk add --no-cache nginx rclone fuse3 util-linux
+COPY --chmod=644 mount-s3.sh /mount-s3.sh
+USER nginx
+EXPOSE 8080
+ENTRYPOINT ["sh", "/mount-s3.sh"]
+```
+
+    Build the image for `linux/amd64` and push it to your [registry](/magic-containers/image-registries).
+
+  </Step>
+  <Step title="Deploy with read-only access">
+    When you [deploy the image](/magic-containers/deploy), set these [environment variables](/magic-containers/environment-variables) on the container.
+
+    <BunnyStorageS3Env />
+
+  </Step>
+  <Step title="Check the response">
+    Run this command in the [container console](/magic-containers/console).
+
+```bash
+wget -qO- http://127.0.0.1:8080/
+```
+
+    Nginx returns the message from your configuration.
+
+```text
+Hello from Bunny Storage
+```
+
+    To serve public requests, add a [CDN endpoint](/magic-containers/endpoints#cdn) on container port `8080`.
+
+  </Step>
+</Steps>
+
+## Configuration updates
+
+Nginx keeps its current configuration until you reload it or restart your app.
+
+To test a change, edit the message in `nginx.conf` and upload the file again. Restart your app and run the same `wget` command to check the new message.
